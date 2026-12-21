@@ -162,6 +162,13 @@
     <string name="money_spent_today">Spent today</string>
     <string name="money_spent_week">Spent in the last 7 days</string>
     <string name="money_spent_total">Spent since you started</string>
+    <string name="money_total_title">Since you started</string>
+    <string name="money_total_spent">Spent on cigarettes</string>
+    <string name="money_total_saved">Saved</string>
+    <plurals name="money_total_caption">
+        <item quantity="one">Saved is what you\'d have spent smoking %d a day, minus what you did spend. Up to yesterday.</item>
+        <item quantity="other">Saved is what you\'d have spent smoking %d a day, minus what you did spend. Up to yesterday.</item>
+    </plurals>
     <string name="money_plan_this_week">Last 7 days: %1$s</string>
 
     <!-- Timer -->
@@ -193,6 +200,8 @@
 
     <!-- Plan tab: progress -->
     <string name="plan_progress_title">How you\'re doing</string>
+    <string name="plan_until_yesterday">Up to yesterday: today is still going.</string>
+    <string name="plan_first_day">Your first day is still going. Figures start tomorrow.</string>
     <string name="plan_total_smoked">Smoked since you started</string>
     <string name="plan_average">Average a day</string>
     <string name="plan_days_within">Days within the limit</string>

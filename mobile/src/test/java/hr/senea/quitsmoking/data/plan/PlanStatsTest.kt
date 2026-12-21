@@ -195,4 +195,30 @@ class PlanStatsTest {
         assertEquals(true, timed[1].early)     // 12:00, before the 15:00 slot
         assertEquals(true, timed[2].overLimit) // third of two
     }
+
+    @Test
+    fun planTab_leavesTodayOut() {
+        val plan = gradual(perDay = 20, weeks = 4)
+        val d1 = start.plusDays(1)
+        val today = start.plusDays(2)
+        val counts = mapOf(start.toEpochDay() to 10, d1.toEpochDay() to 12, today.toEpochDay() to 30)
+        val log = SmokeLog(counts = counts)
+        val now = at(today, 20)
+
+        assertEquals(listOf(start, d1), PlanStats.planDays(plan, now, counts, zone = zone).map { it.day })
+        val totals = PlanStats.planTotals(plan, now, counts, zone)
+        assertEquals(22, totals.totalSmoked)
+        assertEquals(2, totals.days)
+
+        // 0.25 a cigarette: spent 22 × 0.25; saved = 2 days × 20 × 0.25 − spent.
+        val finished = PlanStats.savings(plan, now, log, zone = zone, excludeToday = true)
+        assertEquals(5.5, finished.spent!!, 1e-9)
+        assertEquals(4.5, finished.moneyNotSpent!!, 1e-9)
+        val limits = listOf(start, d1).sumOf { PlanStats.limitFor(plan, it, counts, zone) }
+        assertEquals((limits - 22) * 0.25, finished.planMoney!!, 1e-9)
+        // With today, its cigarettes over the limit count against the plan straight away.
+        val withToday = PlanStats.savings(plan, now, log, zone = zone)
+        val over = 30 - PlanStats.limitFor(plan, today, counts, zone)
+        assertEquals(finished.planMoney!! - over * 0.25, withToday.planMoney!!, 1e-9)
+    }
 }

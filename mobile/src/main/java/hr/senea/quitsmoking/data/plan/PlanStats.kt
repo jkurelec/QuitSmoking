@@ -90,8 +90,9 @@ data class TimedCigarette(val atMillis: Long, val early: Boolean, val overLimit:
 
 // Totals for the Plan tab.
 data class PlanTotals(
+    // Smoked on finished days (today not included).
     val totalSmoked: Int,
-    // Days of the plan so far, today included.
+    // Finished days of the plan so far (today not included).
     val days: Int,
     // Finished days with something recorded, and how many of those stayed within the limit.
     val recordedDays: Int,
@@ -129,12 +130,16 @@ object PlanStats {
         nowMillis: Long,
         log: SmokeLog,
         prices: List<PricePoint> = emptyList(),
-        zone: ZoneId = ZoneId.systemDefault()
+        zone: ZoneId = ZoneId.systemDefault(),
+        // Finished days only (the Plan tab): leaves out today, which is still going and would
+        // skew the totals.
+        excludeToday: Boolean = false
     ): Savings {
         val pricing = Pricing(plan, prices, log)
         val counts = log.counts
         val perDay = plan.cigarettesPerDay
         val today = activeDay(plan, nowMillis, zone)
+        val until = if (excludeToday) min(nowMillis, today.atStartOfDay(zone).toInstant().toEpochMilli()) else nowMillis
         var notSmoked = 0.0
         var notSpent = 0.0
         var planCigarettes = 0
@@ -156,7 +161,7 @@ object PlanStats {
                 day = day.plusDays(1)
             }
             // Today: going over the limit counts against the plan straight away.
-            if (today.isBefore(plan.smokeFreeDate)) {
+            if (!excludeToday && today.isBefore(plan.smokeFreeDate)) {
                 val over = (counts[today.toEpochDay()] ?: 0) - limitFor(plan, today, counts, zone)
                 if (over > 0) {
                     planCigarettes -= over
@@ -172,18 +177,19 @@ object PlanStats {
                 val dayStart = day.atStartOfDay(zone).toInstant().toEpochMilli()
                 val dayEnd = day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
                 val from = max(since, dayStart)
-                val to = min(nowMillis, dayEnd)
+                val to = min(until, dayEnd)
                 if (to <= from) break
                 val cigarettes = (to - from).toDouble() / (dayEnd - dayStart) * perDay
                 notSmoked += cigarettes
                 notSpent += cigarettes * pricing.priceOn(day)
-                if (to == nowMillis) break
+                if (to == until) break
                 day = day.plusDays(1)
             }
         }
 
         val startDay = plan.startDate(zone).toEpochDay()
-        val spent = counts.keys.filter { it >= startDay }.sumOf { pricing.spentOn(LocalDate.ofEpochDay(it)) }
+        val lastDay = if (excludeToday) today.toEpochDay() - 1 else Long.MAX_VALUE
+        val spent = counts.keys.filter { it in startDay..lastDay }.sumOf { pricing.spentOn(LocalDate.ofEpochDay(it)) }
         val gradual = plan.method == QuitMethod.GRADUAL
         return Savings(
             cigarettesNotSmoked = floor(notSmoked).toInt(),
@@ -196,7 +202,8 @@ object PlanStats {
         )
     }
 
-    // Each day of a gradual plan from its start to today (at most the last maxDays).
+    // Each finished day of a gradual plan, from its start to yesterday (at most the last maxDays).
+    // Today is left out: it's still going, and a half-day would drag the line down.
     fun planDays(
         plan: QuitPlan,
         nowMillis: Long,
@@ -205,10 +212,9 @@ object PlanStats {
         zone: ZoneId = ZoneId.systemDefault()
     ): List<PlanDay> {
         val today = activeDay(plan, nowMillis, zone)
-        val first = maxOf(plan.startDate(zone), today.minusDays(maxDays - 1L))
-        return generateSequence(first) { it.plusDays(1) }.takeWhile { !it.isAfter(today) }
-            // Today with nothing recorded is simply 0 so far; earlier unrecorded days stay unknown.
-            .map { PlanDay(it, counts[it.toEpochDay()] ?: (if (it == today) 0 else null), limitFor(plan, it, counts, zone)) }
+        val first = maxOf(plan.startDate(zone), today.minusDays(maxDays.toLong()))
+        return generateSequence(first) { it.plusDays(1) }.takeWhile { it.isBefore(today) }
+            .map { PlanDay(it, counts[it.toEpochDay()], limitFor(plan, it, counts, zone)) }
             .toList()
     }
 
@@ -218,8 +224,8 @@ object PlanStats {
         val finished = generateSequence(start) { it.plusDays(1) }.takeWhile { it.isBefore(today) }
             .filter { counts.containsKey(it.toEpochDay()) }.toList()
         return PlanTotals(
-            totalSmoked = counts.filterKeys { it >= start.toEpochDay() }.values.sum(),
-            days = (today.toEpochDay() - start.toEpochDay() + 1).toInt().coerceAtLeast(1),
+            totalSmoked = counts.filterKeys { it >= start.toEpochDay() && it < today.toEpochDay() }.values.sum(),
+            days = (today.toEpochDay() - start.toEpochDay()).toInt().coerceAtLeast(0),
             recordedDays = finished.size,
             daysWithinLimit = finished.count { (counts[it.toEpochDay()] ?: 0) <= limitFor(plan, it, counts, zone) }
         )

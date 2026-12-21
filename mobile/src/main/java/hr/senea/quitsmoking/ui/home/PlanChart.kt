@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.pluralStringResource
@@ -39,12 +38,13 @@ import kotlin.math.roundToInt
 
 private val shortDate: DateTimeFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
 
-// How the plan is going, day by day: cigarettes smoked (solid line, points over the limit marked
-// red) against the daily limit (dashed). Days with nothing recorded leave a gap. Tap a day for
+// How the plan is going, day by day: cigarettes smoked (solid line, red where it's above the
+// limit) against the daily limit (dashed). Days with nothing recorded leave a gap. Tap a day for
 // its numbers.
 @Composable
 fun PlanChart(days: List<PlanDay>) {
     if (days.isEmpty()) return
+    val chartDescription = stringResource(R.string.plan_chart_description)
     val colors = MaterialTheme.colorScheme
     var selected by rememberSaveable(days.size) { mutableStateOf<Int?>(null) }
 
@@ -75,8 +75,7 @@ fun PlanChart(days: List<PlanDay>) {
     val lineColor = colors.primary
     val limitColor = colors.onSurfaceVariant
     val gridColor = colors.outlineVariant
-    val surface = colors.surfaceContainerHigh
-    val description = stringResource(R.string.plan_chart_description)
+    val description = chartDescription
     Row(verticalAlignment = Alignment.Top) {
         Text(
             text = maxValue.toString(),
@@ -130,27 +129,36 @@ fun PlanChart(days: List<PlanDay>) {
                 )
             )
 
-            // Smoked: solid line, broken where nothing was recorded.
-            var path: Path? = null
-            days.forEachIndexed { index, day ->
-                val smoked = day.smoked
-                if (smoked == null) {
-                    path?.let { drawPath(it, lineColor, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round)) }
-                    path = null
+            // Smoked: a solid line, broken where nothing was recorded, and red for the stretches
+            // above the limit. Where a segment crosses the limit line it changes color right there.
+            val stroke = 2.5.dp.toPx()
+            fun piece(from: Offset, to: Offset, over: Boolean) =
+                drawLine(if (over) StatusCritical else lineColor, from, to, stroke, cap = StrokeCap.Round)
+            for (i in 0 until days.size - 1) {
+                val s0 = days[i].smoked ?: continue
+                val s1 = days[i + 1].smoked ?: continue
+                val d0 = (s0 - days[i].limit).toFloat()
+                val d1 = (s1 - days[i + 1].limit).toFloat()
+                val a = Offset(x(i), y(s0))
+                val b = Offset(x(i + 1), y(s1))
+                if ((d0 > 0) == (d1 > 0)) {
+                    piece(a, b, d0 > 0)
                 } else {
-                    val p = path ?: Path().also { it.moveTo(x(index), y(smoked)) }
-                    p.lineTo(x(index), y(smoked))
-                    path = p
+                    val t = d0 / (d0 - d1)
+                    val cross = Offset(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)
+                    piece(a, cross, d0 > 0)
+                    piece(cross, b, d1 > 0)
                 }
             }
-            path?.let { drawPath(it, lineColor, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round)) }
-
-            // Points: ringed by the surface so they read over the lines; red when over the limit.
+            // A recorded day with no recorded neighbour: a short dash so it still shows.
             days.forEachIndexed { index, day ->
                 val smoked = day.smoked ?: return@forEachIndexed
-                val over = smoked > day.limit
-                val big = over || index == selected
-                drawPoint(Offset(x(index), y(smoked)), if (over) StatusCritical else lineColor, surface, big)
+                val alone = days.getOrNull(index - 1)?.smoked == null && days.getOrNull(index + 1)?.smoked == null
+                if (alone) {
+                    val half = 5.dp.toPx()
+                    val py = y(smoked)
+                    piece(Offset(x(index) - half, py), Offset(x(index) + half, py), smoked > day.limit)
+                }
             }
         }
     }
@@ -173,12 +181,6 @@ fun PlanChart(days: List<PlanDay>) {
     }
 }
 
-private fun DrawScope.drawPoint(center: Offset, color: Color, ring: Color, big: Boolean) {
-    val radius = (if (big) 5.dp else 3.5.dp).toPx()
-    drawCircle(ring, radius + 2.dp.toPx(), center)
-    drawCircle(color, radius, center)
-}
-
 @Composable
 private fun Legend() {
     val colors = MaterialTheme.colorScheme
@@ -189,7 +191,7 @@ private fun Legend() {
         LegendLine(colors.onSurfaceVariant, dashed = true)
         LegendLabel(stringResource(R.string.plan_chart_limit))
         Spacer(modifier = Modifier.width(16.dp))
-        Canvas(modifier = Modifier.width(10.dp).height(10.dp)) { drawCircle(StatusCritical) }
+        LegendLine(StatusCritical, dashed = false)
         LegendLabel(stringResource(R.string.money_plan_over_short))
     }
 }

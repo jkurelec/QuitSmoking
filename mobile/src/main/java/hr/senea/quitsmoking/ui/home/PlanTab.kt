@@ -44,10 +44,11 @@ fun PlanTab(
 
     TabPage(title = stringResource(R.string.nav_plan)) {
         if (plan.method == QuitMethod.GRADUAL) {
+            // Finished days only: today is still going and would skew the figures.
             ProgressCard(plan, nowMillis, log, zone)
-            val savings = PlanStats.savings(plan, nowMillis, log, prices, zone)
-            val week = PlanStats.weekSummary(plan, nowMillis, log, prices, zone)
-            PlanMoneyCard(plan, savings, weekMoney = week.moneyUnderTarget, weekCigarettes = week.underTarget)
+            val savings = PlanStats.savings(plan, nowMillis, log, prices, zone, excludeToday = true)
+            val week = PlanStats.weekSummary(plan, nowMillis, log, prices, zone).takeIf { !it.includesToday }
+            PlanMoneyCard(plan, savings, weekMoney = week?.moneyUnderTarget, weekCigarettes = week?.underTarget)
         }
 
         InfoCard {
@@ -105,10 +106,15 @@ fun PlanTab(
 @Composable
 private fun ProgressCard(plan: QuitPlan, nowMillis: Long, log: SmokeLog, zone: ZoneId) {
     val totals = PlanStats.planTotals(plan, nowMillis, log.counts, zone)
-    val average = NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }
+    val average = if (totals.days == 0) "–" else NumberFormat.getNumberInstance().apply { maximumFractionDigits = 1 }
         .format(totals.totalSmoked.toDouble() / totals.days)
     InfoCard(modifier = Modifier.fillMaxWidth()) {
         Text(text = stringResource(R.string.plan_progress_title), style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = stringResource(if (totals.days == 0) R.string.plan_first_day else R.string.plan_until_yesterday),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
         Spacer(modifier = Modifier.height(12.dp))
         Row {
             Figure(totals.totalSmoked.toString(), stringResource(R.string.plan_total_smoked), Modifier.weight(1f))
