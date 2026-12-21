@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only: the sample-data tool (SampleDataActivity), started with adb;
+     extra "action" = fill or restore does it straight away. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name=".debug.SampleDataActivity"
+            android:exported="true"
+            android:label="Sample data"
+            android:theme="@style/Theme.QuitSmoking" />
+    </application>
+</manifest>

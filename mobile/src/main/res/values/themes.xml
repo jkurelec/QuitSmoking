@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Only the window behind Compose; everything visible is drawn by QuitSmokingTheme.
+         A platform theme, so no Material Components / AppCompat library is needed.
+         values-night switches it to the dark parent so there's no white flash in dark mode. -->
+    <style name="Base.Theme.QuitSmoking" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.QuitSmoking" parent="Base.Theme.QuitSmoking" />
+
+    <!-- LogCigaretteActivity: nothing but its Compose dialog, over whatever is behind it. -->
+    <style name="Theme.QuitSmoking.Translucent" parent="android:Theme.Translucent.NoTitleBar" />
+</resources>
