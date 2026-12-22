@@ -28,50 +28,33 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import hr.senea.quitsmoking.R
+import hr.senea.quitsmoking.data.plan.HealthMilestone
+import hr.senea.quitsmoking.notify.Notifications
 import hr.senea.quitsmoking.ui.common.InfoCard
-import hr.senea.quitsmoking.ui.common.formatDuration
 import hr.senea.quitsmoking.ui.theme.StatusGood
 
 private const val WHO_SOURCE_URL = "https://www.who.int/news-room/q-a-detail/health-benefits-of-smoking-cessation"
 
-private const val MINUTE = 60_000L
-private const val HOUR = 60 * MINUTE
-private const val DAY = 24 * HOUR
 
 // What happens to the body after the last cigarette (WHO, "Health benefits of smoking
-// cessation"). Ranges ("2–12 weeks") count as reached at their end.
-private data class HealthMilestone(val afterMillis: Long, val whenText: Int, val benefit: Int)
-
-private val healthMilestones = listOf(
-    HealthMilestone(20 * MINUTE, R.string.health_20_min_when, R.string.health_20_min),
-    HealthMilestone(12 * HOUR, R.string.health_12_h_when, R.string.health_12_h),
-    HealthMilestone(12 * 7 * DAY, R.string.health_12_w_when, R.string.health_12_w),
-    HealthMilestone(270 * DAY, R.string.health_9_m_when, R.string.health_9_m),
-    HealthMilestone(365 * DAY, R.string.health_1_y_when, R.string.health_1_y),
-    HealthMilestone(5 * 365 * DAY, R.string.health_5_y_when, R.string.health_5_y),
-    HealthMilestone(10 * 365 * DAY, R.string.health_10_y_when, R.string.health_10_y),
-    HealthMilestone(15 * 365 * DAY, R.string.health_15_y_when, R.string.health_15_y)
-)
-
-// Progress towards the health benefits of not smoking, from the last cigarette (or the quit
-// moment). While cutting down the clock restarts with each cigarette, so the early benefits show
-// between cigarettes and the later ones build up after the smoke-free day.
+// cessation"); the timeline is data.plan.HealthMilestone. Ranges ("2–12 weeks") count as reached
+// at their end.
+// Progress towards the health benefits of not smoking. Each benefit's clock starts at startOf:
+// while cutting down that's the last cigarette, so the early benefits show between cigarettes and
+// the later ones build up after the smoke-free day; once smoke-free, see SmokeFree.healthStartMillis.
 @Composable
-fun HealthCard(sinceMillis: Long, nowMillis: Long, smokeFree: Boolean) {
-    val elapsed = (nowMillis - sinceMillis).coerceAtLeast(0)
+fun HealthCard(nowMillis: Long, startOf: (HealthMilestone) -> Long, subtitle: String, note: String? = null) {
     val colors = MaterialTheme.colorScheme
     InfoCard(modifier = Modifier.fillMaxWidth()) {
         Text(text = stringResource(R.string.health_title), style = MaterialTheme.typography.titleMedium)
-        Text(
-            text = stringResource(
-                if (smokeFree) R.string.health_since_quit else R.string.health_since_last,
-                formatDuration(elapsed)
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-            color = colors.onSurfaceVariant
-        )
+        Text(text = subtitle, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+        if (note != null) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(text = note, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        }
         Spacer(modifier = Modifier.height(8.dp))
-        healthMilestones.forEach { milestone ->
+        HealthMilestone.entries.forEach { milestone ->
+            val elapsed = (nowMillis - startOf(milestone)).coerceAtLeast(0)
             val progress = (elapsed.toFloat() / milestone.afterMillis).coerceIn(0f, 1f)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -92,12 +75,12 @@ fun HealthCard(sinceMillis: Long, nowMillis: Long, smokeFree: Boolean) {
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
-                        text = stringResource(milestone.whenText),
+                        text = stringResource(Notifications.healthWhen(milestone)),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = stringResource(milestone.benefit),
+                        text = stringResource(Notifications.healthBenefit(milestone)),
                         style = MaterialTheme.typography.bodyMedium,
                         color = if (progress >= 1f) colors.onSurface else colors.onSurfaceVariant
                     )

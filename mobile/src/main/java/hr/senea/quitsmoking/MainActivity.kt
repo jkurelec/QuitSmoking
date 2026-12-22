@@ -1,5 +1,6 @@
 package hr.senea.quitsmoking
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -10,6 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import hr.senea.quitsmoking.notify.Notifications
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -24,8 +28,17 @@ private enum class Screen { LOADING, WELCOME, SETUP, EDIT_PLAN, HOME }
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    // A tab asked for by a notification (Notifications.EXTRA_TAB), until Home has shown it.
+    private var requestedTab by mutableStateOf<String?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        requestedTab = intent.getStringExtra(Notifications.EXTRA_TAB)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) requestedTab = intent.getStringExtra(Notifications.EXTRA_TAB)
         enableEdgeToEdge()
         setContent {
             QuitSmokingTheme {
@@ -61,7 +74,12 @@ class MainActivity : ComponentActivity() {
                                 onSaved = appViewModel::stopEditingPlan
                             )
                             Screen.HOME -> (current as? AppState.Ready)?.let { ready ->
-                                HomeScreen(plan = ready.plan, onChangePlan = appViewModel::startEditingPlan)
+                                HomeScreen(
+                                    plan = ready.plan,
+                                    onChangePlan = appViewModel::startEditingPlan,
+                                    requestedTab = requestedTab,
+                                    onTabRequestHandled = { requestedTab = null }
+                                )
                             }
                         }
                     }

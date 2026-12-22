@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import hr.senea.quitsmoking.notify.MilestoneWorker
+import hr.senea.quitsmoking.notify.Notifications
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -69,6 +71,11 @@ object WidgetAlarm {
 // Alarm (and clock / time-zone change) handler: redraw the widget and set the next alarm.
 class WidgetTickReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // Our own alarm carries no action; otherwise only clock and time-zone changes.
+        when (intent.action) {
+            null, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED -> Unit
+            else -> return
+        }
         val pending = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
@@ -94,11 +101,19 @@ class WidgetSync @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     fun start() {
+        Notifications.createChannels(context)
         scope.launch {
             combine(planStore.plan, logStore.counts, ::Pair).collectLatest { (plan, logs) ->
                 WidgetClock.tick()
                 updateAllWidgets(context)
                 WidgetAlarm.scheduleNext(context, plan, logs)
+            }
+        }
+        // Milestones: check whenever the record changes (a resisted craving can reach one), which
+        // also schedules the next check.
+        scope.launch {
+            combine(planStore.plan, logStore.log, ::Pair).collectLatest { (plan, _) ->
+                if (plan != null) MilestoneWorker.checkNow(context)
             }
         }
     }

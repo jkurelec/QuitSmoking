@@ -1,6 +1,7 @@
 package hr.senea.quitsmoking.ui.setup
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -52,20 +53,20 @@ class SetupViewModel @Inject constructor(
         private set
 
     // Gradual pace: one of PACE_OPTIONS, or a custom number of weeks.
-    var presetWeeks by mutableStateOf(DEFAULT_PACE_WEEKS)
+    var presetWeeks by mutableIntStateOf(DEFAULT_PACE_WEEKS)
         private set
 
     var customPaceSelected by mutableStateOf(false)
         private set
 
-    var customWeeks by mutableStateOf(DEFAULT_CUSTOM_WEEKS)
+    var customWeeks by mutableIntStateOf(DEFAULT_CUSTOM_WEEKS)
         private set
 
     // Waking hours, minutes after midnight. Bedtime may be after midnight.
-    var wakeMinutes by mutableStateOf(QuitPlan.DEFAULT_WAKE_MINUTES)
+    var wakeMinutes by mutableIntStateOf(QuitPlan.DEFAULT_WAKE_MINUTES)
         private set
 
-    var sleepMinutes by mutableStateOf(QuitPlan.DEFAULT_SLEEP_MINUTES)
+    var sleepMinutes by mutableIntStateOf(QuitPlan.DEFAULT_SLEEP_MINUTES)
         private set
 
     // Length of the waking day in minutes (bedtime after midnight wraps around).
@@ -250,7 +251,9 @@ class SetupViewModel @Inject constructor(
                     startedAtMillis = kept?.startedAtMillis ?: now,
                     smokeFreeDate = kept?.smokeFreeDate ?: today.plusWeeks(paceWeeks.toLong()),
                     wakeMinutes = wakeMinutes,
-                    sleepMinutes = sleepMinutes
+                    sleepMinutes = sleepMinutes,
+                    // Same schedule as before: keep any pace changes made since.
+                    paceChanges = kept?.paceChanges.orEmpty()
                 )
             }
         }

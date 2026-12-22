@@ -16,13 +16,20 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import hr.senea.quitsmoking.ui.log.PriceDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import hr.senea.quitsmoking.R
+import hr.senea.quitsmoking.data.goal.GoalState
 import hr.senea.quitsmoking.data.plan.QuitPlan
 import hr.senea.quitsmoking.data.plan.Savings
 import hr.senea.quitsmoking.ui.common.InfoCard
@@ -37,7 +44,16 @@ import kotlin.math.roundToInt
 // actually spent recently, from the cost recorded with each cigarette. Without a pack price the
 // long-term figure is shown in cigarettes.
 @Composable
-fun MoneyCard(plan: QuitPlan, savings: Savings) {
+fun MoneyCard(
+    plan: QuitPlan,
+    savings: Savings,
+    goal: GoalState,
+    goalActions: GoalActions,
+    // Recent spending is shown while cutting down; once smoke-free it's about what's not spent.
+    showSpent: Boolean = true,
+    onChangePrice: ((Double) -> Unit)? = null
+) {
+    var changingPrice by rememberSaveable { mutableStateOf(false) }
     InfoCard(modifier = Modifier.fillMaxWidth()) {
         Text(text = stringResource(R.string.money_title), style = MaterialTheme.typography.titleMedium)
         Spacer(modifier = Modifier.height(12.dp))
@@ -57,12 +73,37 @@ fun MoneyCard(plan: QuitPlan, savings: Savings) {
             }.joinToString(" · ")
         )
 
-        if (savings.planCigarettes != null && savings.spentToday != null && savings.spentLast7Days != null) {
+        if (showSpent && savings.planCigarettes != null && savings.spentToday != null && savings.spentLast7Days != null) {
             HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
             AmountRow(stringResource(R.string.money_spent_today), formatMoney(savings.spentToday, plan.currencyCode))
             Spacer(modifier = Modifier.height(4.dp))
             AmountRow(stringResource(R.string.money_spent_week), formatMoney(savings.spentLast7Days, plan.currencyCode))
         }
+
+        // Saving up for something (needs a pack price).
+        savings.moneyNotSpent?.let { saved ->
+            HorizontalDivider(modifier = Modifier.padding(vertical = 16.dp))
+            GoalSection(plan = plan, saved = saved, state = goal, actions = goalActions)
+        }
+
+        // A new pack price applies from today; past cigarettes keep the cost they had.
+        if (onChangePrice != null && plan.packPrice != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            TextButton(onClick = { changingPrice = true }, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.price_action, formatMoney(plan.packPrice, plan.currencyCode)))
+            }
+        }
+    }
+    if (changingPrice && plan.packPrice != null && onChangePrice != null) {
+        PriceDialog(
+            current = plan.packPrice,
+            currencyCode = plan.currencyCode,
+            onSave = { price ->
+                changingPrice = false
+                onChangePrice(price)
+            },
+            onDismiss = { changingPrice = false }
+        )
     }
 }
 

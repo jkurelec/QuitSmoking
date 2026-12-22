@@ -52,6 +52,7 @@ class QuitPlanStore @Inject constructor(
     private val wakeKey = intPreferencesKey("wake_minutes")
     private val sleepKey = intPreferencesKey("sleep_minutes")
     private val priceHistoryKey = stringPreferencesKey("price_history")
+    private val paceChangesKey = stringPreferencesKey("pace_changes")
 
     // The underlying store, for backing up and restoring it as a whole (see PrefsSnapshot).
     val dataStore: DataStore<Preferences> get() = context.planDataStore
@@ -72,6 +73,8 @@ class QuitPlanStore @Inject constructor(
             prefs[smokeFreeDayKey] = plan.smokeFreeDate.toEpochDay()
             prefs[wakeKey] = plan.wakeMinutes
             prefs[sleepKey] = plan.sleepMinutes
+            if (plan.paceChanges.isEmpty()) prefs.remove(paceChangesKey)
+            else prefs[paceChangesKey] = QuitPlan.encodePaceChanges(plan.paceChanges)
 
             // A new price (or currency) applies from today; earlier days keep theirs.
             val history = parsePrices(prefs[priceHistoryKey])
@@ -115,7 +118,8 @@ class QuitPlanStore @Inject constructor(
             smokeFreeDate = LocalDate.ofEpochDay(this[smokeFreeDayKey] ?: return null),
             // Plans saved before waking hours existed get the defaults.
             wakeMinutes = this[wakeKey] ?: QuitPlan.DEFAULT_WAKE_MINUTES,
-            sleepMinutes = this[sleepKey] ?: QuitPlan.DEFAULT_SLEEP_MINUTES
+            sleepMinutes = this[sleepKey] ?: QuitPlan.DEFAULT_SLEEP_MINUTES,
+            paceChanges = QuitPlan.decodePaceChanges(this[paceChangesKey])
         )
     }
 }

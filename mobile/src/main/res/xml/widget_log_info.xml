@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 4×3: count, timer and button, plus today's cigarettes with their times. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UnusedAttribute"
     android:description="@string/widget_log_description"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:minWidth="250dp"

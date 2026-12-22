@@ -2,6 +2,8 @@
 <!-- 3×2 by default; resizable. updatePeriodMillis is only a fallback: the widget is refreshed when
      data changes and by its own alarm (see WidgetRefresh.kt). -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UnusedAttribute"
     android:description="@string/widget_description"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:minWidth="150dp"

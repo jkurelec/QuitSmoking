@@ -6,36 +6,28 @@ import androidx.wear.watchface.complications.data.PlainComplicationText
 import androidx.wear.watchface.complications.data.ShortTextComplicationData
 import androidx.wear.watchface.complications.datasource.ComplicationRequest
 import androidx.wear.watchface.complications.datasource.SuspendingComplicationDataSourceService
-import java.util.Calendar
+import hr.senea.quitsmoking.R
+import hr.senea.quitsmoking.data.WatchStateCache
 
-/**
- * Skeleton for complication data source that returns short text.
- */
+// Short text for a watch face: today's count against the limit ("3/12"), or days smoke-free.
 class MainComplicationService : SuspendingComplicationDataSourceService() {
 
-    override fun getPreviewData(type: ComplicationType): ComplicationData? {
-        if (type != ComplicationType.SHORT_TEXT) {
-            return null
+    override fun getPreviewData(type: ComplicationType): ComplicationData? =
+        if (type == ComplicationType.SHORT_TEXT) data("3/12", getString(R.string.complication_label)) else null
+
+    override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData? {
+        val state = WatchStateCache.load(this)
+        val text = when {
+            state == null || !state.hasPlan -> "–"
+            state.smokeFree -> getString(R.string.complication_days, ((System.currentTimeMillis() - state.smokeFreeSince) / 86_400_000L).toInt())
+            else -> "${state.smoked}/${state.limit}"
         }
-        return createComplicationData("Mon", "Monday")
+        return data(text, getString(R.string.complication_label))
     }
 
-    override suspend fun onComplicationRequest(request: ComplicationRequest): ComplicationData {
-        return when (Calendar.getInstance().get(Calendar.DAY_OF_WEEK)) {
-            Calendar.SUNDAY -> createComplicationData("Sun", "Sunday")
-            Calendar.MONDAY -> createComplicationData("Mon", "Monday")
-            Calendar.TUESDAY -> createComplicationData("Tue", "Tuesday")
-            Calendar.WEDNESDAY -> createComplicationData("Wed", "Wednesday")
-            Calendar.THURSDAY -> createComplicationData("Thu", "Thursday")
-            Calendar.FRIDAY -> createComplicationData("Fri", "Friday")
-            Calendar.SATURDAY -> createComplicationData("Sat", "Saturday")
-            else -> throw IllegalArgumentException("too many days")
-        }
-    }
-
-    private fun createComplicationData(text: String, contentDescription: String) =
+    private fun data(text: String, description: String) =
         ShortTextComplicationData.Builder(
             text = PlainComplicationText.Builder(text).build(),
-            contentDescription = PlainComplicationText.Builder(contentDescription).build()
+            contentDescription = PlainComplicationText.Builder(description).build()
         ).build()
 }

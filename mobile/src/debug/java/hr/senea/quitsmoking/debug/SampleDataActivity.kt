@@ -26,6 +26,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import hr.senea.quitsmoking.data.local.restoreJson
 import hr.senea.quitsmoking.data.local.snapshotJson
 import hr.senea.quitsmoking.data.log.SmokeLogStore
+import hr.senea.quitsmoking.data.plan.QuitMethod
+import hr.senea.quitsmoking.data.plan.QuitPlan
 import hr.senea.quitsmoking.data.plan.QuitPlanStore
 import hr.senea.quitsmoking.ui.theme.QuitSmokingTheme
 import kotlinx.coroutines.flow.first
@@ -90,11 +92,16 @@ class SampleDataActivity : ComponentActivity() {
     }
 
     private suspend fun fill() {
-        val plan = planStore.plan.first()
-        if (plan == null) {
-            report("Set up a plan first.")
-            return
-        }
+        // Without a plan, a demo one: cutting down from 20 a day, €6 a pack of 20.
+        val plan = planStore.plan.first() ?: QuitPlan(
+            method = QuitMethod.GRADUAL,
+            cigarettesPerDay = 20,
+            cigarettesPerPack = 20,
+            packPrice = 6.0,
+            currencyCode = "EUR",
+            startedAtMillis = System.currentTimeMillis(),
+            smokeFreeDate = java.time.LocalDate.now().plusWeeks(8)
+        )
         if (!backupFile.exists()) {
             val backup = JSONObject()
                 .put("plan", planStore.dataStore.snapshotJson())
@@ -105,7 +112,7 @@ class SampleDataActivity : ComponentActivity() {
         val sample = SampleData.build(plan, System.currentTimeMillis())
         planStore.save(sample.plan)
         planStore.replacePriceHistory(sample.prices)
-        logStore.replaceAll(sample.entries)
+        logStore.replaceAll(sample.entries, sample.cravings)
         report("Sample data added: ${sample.entries.values.sumOf { it.size }} cigarettes over ${SampleData.DAYS_BACK + 1} days.")
     }
 

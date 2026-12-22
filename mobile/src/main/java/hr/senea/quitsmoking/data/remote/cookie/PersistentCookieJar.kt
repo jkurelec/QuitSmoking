@@ -1,5 +1,6 @@
 package hr.senea.quitsmoking.data.remote.cookie
 
+import androidx.core.content.edit
 import android.content.Context
 import android.content.SharedPreferences
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -18,11 +19,9 @@ class PersistentCookieJar @Inject constructor(
         context.getSharedPreferences("cookie_prefs", Context.MODE_PRIVATE)
 
     override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
-        val editor = prefs.edit()
-        cookies.forEach { cookie ->
-            editor.putString(cookie.name, cookie.toString())
+        prefs.edit {
+            cookies.forEach { cookie -> putString(cookie.name, cookie.toString()) }
         }
-        editor.apply()
     }
 
     override fun loadForRequest(url: HttpUrl): List<Cookie> {
@@ -35,6 +34,6 @@ class PersistentCookieJar @Inject constructor(
     }
 
     fun clear() {
-        prefs.edit().clear().apply()
+        prefs.edit { clear() }
     }
 }

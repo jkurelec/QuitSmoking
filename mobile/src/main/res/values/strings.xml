@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Quit Smoking</string>
 
     <string name="auth_title_register">Create Account</string>
@@ -15,9 +15,9 @@
     <string name="auth_action_login">Login</string>
     <string name="auth_switch_to_login">Already have an account? Login</string>
     <string name="auth_switch_to_register">Don\'t have an account? Register</string>
-    <string name="auth_error_username">Username must be 4-15 characters, letters and numbers only</string>
-    <string name="auth_error_firstname">First name must be 3-15 letters only</string>
-    <string name="auth_error_lastname">Last name must be 3-15 letters only</string>
+    <string name="auth_error_username">Username must be 4–15 characters, letters and numbers only</string>
+    <string name="auth_error_firstname">First name must be 3–15 letters only</string>
+    <string name="auth_error_lastname">Last name must be 3–15 letters only</string>
     <string name="auth_error_password">Password needs 8+ characters, upper &amp; lower case, a number, and a special character</string>
     <string name="invalid_email">Please enter a valid email address</string>
     <string name="passwords_do_not_match">Passwords do not match</string>
@@ -90,6 +90,8 @@
     <string name="nav_today">Today</string>
     <string name="nav_plan">Plan</string>
     <string name="nav_account">Account</string>
+    <string name="nav_stats">Stats</string>
+    <string name="nav_more">More</string>
 
     <!-- Home: Today tab -->
     <string name="today_smoke_free_for">Smoke-free for</string>
@@ -121,18 +123,6 @@
     <string name="week_status_on">On target</string>
     <string name="week_status_above">Above target</string>
     <string name="week_average">%1$s a day · goal %2$s</string>
-    <string name="week_money_saved">%1$s saved vs target</string>
-    <string name="week_money_lost">%1$s lost vs target</string>
-    <string name="week_money_even">Right on target</string>
-    <string name="week_spent">Spent on cigarettes: %1$s</string>
-    <plurals name="week_cigarettes_under">
-        <item quantity="one">%d cigarette under target</item>
-        <item quantity="other">%d cigarettes under target</item>
-    </plurals>
-    <plurals name="week_cigarettes_over">
-        <item quantity="one">%d cigarette over target</item>
-        <item quantity="other">%d cigarettes over target</item>
-    </plurals>
     <string name="week_hours_title">When you smoke · average per day</string>
     <string name="week_hours_hint">Tap a bar to see that hour.</string>
     <string name="week_hours_selected">%1$s–%2$s · %3$s a day</string>
@@ -161,7 +151,6 @@
     </plurals>
     <string name="money_spent_today">Spent today</string>
     <string name="money_spent_week">Spent in the last 7 days</string>
-    <string name="money_spent_total">Spent since you started</string>
     <string name="money_total_title">Since you started</string>
     <string name="money_total_spent">Spent on cigarettes</string>
     <string name="money_total_saved">Saved</string>
@@ -178,7 +167,7 @@
     <!-- Health (WHO timeline) -->
     <string name="health_title">Your health</string>
     <string name="health_since_last">Since your last cigarette: %1$s</string>
-    <string name="health_since_quit">Smoke-free for %1$s</string>
+    <string name="health_since_quit">Since you quit: %1$s</string>
     <string name="health_source">Source: World Health Organization,</string>
     <string name="health_source_link">Health benefits of smoking cessation</string>
     <string name="health_20_min_when">20 minutes</string>
@@ -250,18 +239,17 @@
         <item quantity="other">That\'s past today\'s %d. Each one over lowers tomorrow\'s limit by 1.</item>
     </plurals>
     <string name="log_confirm_yes">I\'m sure</string>
-    <string name="log_done">Noted · %1$d of %2$d today</string>
+    <string name="log_done" tools:ignore="PluralsCandidate">Noted · %1$d of %2$d today</string>
     <string name="pace_allowed">You can have one now</string>
-    <string name="pace_next_at">Next one at %1$s · in %2$s</string>
     <string name="pace_done">That\'s all for today</string>
 
     <!-- Widget -->
     <string name="widget_name">Cigarettes today</string>
-    <string name="widget_description">Today\'s count, the timer, and the cigarette button.</string>
+    <string name="widget_description">Cutting down: today\'s count, the timer and the cigarette button. Smoke-free: days, money not spent and the craving button.</string>
     <string name="widget_button_name">Cigarette button</string>
-    <string name="widget_button_description">The cigarette button and whether you can have one now.</string>
+    <string name="widget_button_description">Cutting down: the cigarette button and whether you can have one now. Smoke-free: days and the craving button.</string>
     <string name="widget_log_name">Today\'s cigarettes</string>
-    <string name="widget_log_description">Today\'s count, the timer, the button, and when you smoked each one.</string>
+    <string name="widget_log_description">Cutting down: today\'s count, the timer, the button and when you smoked each one. Smoke-free: days, money not spent and the next health benefit.</string>
     <string name="widget_next_label">Next one at</string>
     <string name="widget_allowed_short">Allowed now</string>
     <string name="widget_done_short">Done for today</string>
@@ -274,9 +262,7 @@
     <string name="widget_next_at">Next at %1$s</string>
     <string name="widget_over_limit">Over today\'s limit</string>
     <string name="widget_no_plan">Open the app to set up your plan.</string>
-    <string name="widget_gradual_only">This widget is for cut-down plans.</string>
     <string name="widget_smoke_free_title">Smoke-free</string>
-    <string name="widget_smoke_free_body">Since %1$s. Well done!</string>
 
     <!-- Durations and milestones -->
     <string name="duration_days_hours_minutes">%1$d d %2$d h %3$d min</string>
@@ -316,4 +302,369 @@
     <string name="setup_pace_custom_description">Choose your own number of weeks</string>
     <string name="setup_pace_fewer_weeks">One week less</string>
     <string name="setup_pace_more_weeks">One week more</string>
+    <!-- Triggers -->
+    <string name="trigger_coffee">Coffee</string>
+    <string name="trigger_meal">After a meal</string>
+    <string name="trigger_stress">Stress</string>
+    <string name="trigger_break">Work break</string>
+    <string name="trigger_social">With others</string>
+    <string name="trigger_alcohol">Drinking</string>
+    <string name="trigger_boredom">Boredom</string>
+    <string name="trigger_driving">Driving</string>
+    <string name="trigger_other">Something else</string>
+    <string name="trigger_question_smoke">What\'s it with? (optional)</string>
+    <string name="trigger_question_craving">What made you want one? (optional)</string>
+
+    <!-- Resisted cravings -->
+    <string name="craving_action">I wanted one, but didn\'t</string>
+    <string name="craving_title">Craving resisted</string>
+    <string name="craving_body">Cravings pass, usually within a few minutes. This one did.</string>
+    <string name="craving_save">Save</string>
+    <plurals name="craving_today">
+        <item quantity="one">%d craving resisted today</item>
+        <item quantity="other">%d cravings resisted today</item>
+    </plurals>
+    <plurals name="craving_done">
+        <item quantity="one">Noted · %d resisted today</item>
+        <item quantity="other">Noted · %d resisted today</item>
+    </plurals>
+
+    <!-- Streaks -->
+    <plurals name="streak_within_limit_short">
+        <item quantity="one">%d day in a row within the limit</item>
+        <item quantity="other">%d days in a row within the limit</item>
+    </plurals>
+    <string name="streaks_title">Streaks</string>
+    <plurals name="streak_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <string name="streak_current">Within the limit, in a row</string>
+    <string name="streak_current_smoke_free">Smoke-free</string>
+    <string name="streak_best">Best streak</string>
+    <string name="streak_longest_gap">Longest without one</string>
+    <string name="streak_explain">A streak counts finished days within the daily limit. Going over today starts it again.</string>
+
+    <!-- Savings goal -->
+    <string name="goal_set">Save up for something</string>
+    <string name="goal_set_next">Save up for something else</string>
+    <string name="goal_label">Saving up for</string>
+    <string name="goal_edit">Edit goal</string>
+    <string name="goal_progress">%1$s of %2$s</string>
+    <string name="goal_reached">You\'ve saved enough. Treat yourself.</string>
+    <string name="goal_complete">I got it</string>
+    <string name="goal_explain">The money you don\'t spend on cigarettes goes towards it. When you get it, its price comes off, and the next goal starts from what\'s left.</string>
+    <string name="goal_name">What is it?</string>
+    <string name="goal_name_hint">e.g. New headphones</string>
+    <string name="goal_amount">How much?</string>
+    <string name="goal_save">Save</string>
+    <string name="goal_remove">Remove</string>
+
+    <!-- Weekly recap -->
+    <string name="recap_title">Last week</string>
+    <string name="recap_none">Your first weekly recap appears here after your first full week, on Monday.</string>
+    <string name="recap_range">%1$s – %2$s</string>
+    <string name="recap_average">Average a day</string>
+    <string name="recap_resisted">Cravings resisted</string>
+    <string name="recap_not_spent">Not spent on smoking</string>
+    <string name="recap_plan_money">Against your plan</string>
+    <string name="recap_spent">Spent</string>
+    <string name="recap_best_day">Best day</string>
+    <plurals name="recap_best_day_value">
+        <item quantity="one">%1$s · %2$d cigarette</item>
+        <item quantity="other">%1$s · %2$d cigarettes</item>
+    </plurals>
+    <string name="recap_top_trigger">Smoked most with</string>
+    <string name="recap_trend_down">%1$s fewer than the week before</string>
+    <string name="recap_trend_up">%1$s more than the week before</string>
+    <string name="recap_trend_same">Same as the week before</string>
+
+    <!-- Triggers card -->
+    <string name="triggers_title">Triggers</string>
+    <plurals name="triggers_range">
+        <item quantity="one">Last %d day</item>
+        <item quantity="other">Last %d days</item>
+    </plurals>
+    <string name="triggers_empty">When you have one or resist one, pick what it\'s with. Your most common triggers, and when they happen, will show up here.</string>
+    <string name="triggers_smoked">Smoked</string>
+    <string name="triggers_resisted">Resisted</string>
+    <string name="triggers_counts">%1$d · %2$d</string>
+    <string name="triggers_row_description" tools:ignore="PluralsCandidate">%1$s: %2$d smoked, %3$d resisted</string>
+    <string name="triggers_usually">Usually around %1$s</string>
+    <plurals name="triggers_untagged">
+        <item quantity="one">%d more without a trigger picked.</item>
+        <item quantity="other">%d more without a trigger picked.</item>
+    </plurals>
+
+    <!-- Pace -->
+    <string name="pace_slow_title">A gentler pace?</string>
+    <plurals name="pace_slow_body">
+        <item quantity="one">You went over the limit on %1$d of the last %2$d day. That\'s common, and a slower step-down often sticks better. One more week to your smoke-free day changes the limits from today on; past days stay as they were.</item>
+        <item quantity="other">You went over the limit on %1$d of the last %2$d days. That\'s common, and a slower step-down often sticks better. One more week to your smoke-free day changes the limits from today on; past days stay as they were.</item>
+    </plurals>
+    <string name="pace_slow_action">Add a week</string>
+    <string name="pace_fast_title">Ready to go faster?</string>
+    <string name="pace_fast_body">You stayed well under the limit every day last week. If it feels right, you could reach your smoke-free day a week sooner. Past days stay as they were.</string>
+    <string name="pace_fast_action">A week sooner</string>
+    <string name="pace_not_now">Not now</string>
+    <string name="pace_card_title">Pace</string>
+    <string name="pace_card_body">Move your smoke-free day by a week. The limits change from today on; past days stay as they were.</string>
+    <string name="pace_add_week">One week more</string>
+    <string name="pace_remove_week">One week less</string>
+    <string name="pace_confirm_body">Your smoke-free day becomes %1$s. A week from now your limit will be %2$d a day.</string>
+    <string name="pace_confirm">Change pace</string>
+
+    <!-- More tab -->
+    <string name="more_notifications">Notifications</string>
+    <string name="more_notify_milestones">Milestones</string>
+    <string name="more_notify_milestones_body">Health benefits reached, money not spent, streaks and cravings resisted.</string>
+    <string name="more_notify_recap">Weekly recap</string>
+    <string name="more_notify_recap_body">Monday morning, how last week went.</string>
+    <string name="more_notify_never">The app never reminds you that you can smoke.</string>
+    <string name="more_notify_allow">Allow notifications</string>
+    <string name="backup_title">Your data</string>
+    <string name="backup_body">Everything stays on this phone. Save a backup file to keep it safe, or to move to a new phone.</string>
+    <string name="backup_export">Back up</string>
+    <string name="backup_import">Restore</string>
+    <string name="backup_import_title">Restore from a backup?</string>
+    <string name="backup_import_body">Your plan, every cigarette and craving, your savings goal and settings on this phone are replaced by the ones in the backup.</string>
+    <string name="backup_import_choose">Choose file</string>
+    <string name="backup_exported">Backup saved.</string>
+    <string name="backup_export_failed">Couldn\'t save the backup.</string>
+    <string name="backup_imported">Backup restored.</string>
+    <string name="backup_invalid">That file isn\'t a QuitSmoking backup. Nothing was changed.</string>
+    <string name="backup_import_failed">Couldn\'t read that file. Nothing was changed.</string>
+    <string name="more_language">Language</string>
+    <string name="more_language_body">The app follows your phone\'s language. You can pick a different one for this app alone.</string>
+    <string name="more_language_action">Choose language</string>
+
+    <!-- Notifications -->
+    <string name="notify_channel_milestones">Milestones</string>
+    <string name="notify_channel_milestones_description">Health benefits, money not spent, streaks and cravings resisted.</string>
+    <string name="notify_channel_recap">Weekly recap</string>
+    <string name="notify_channel_recap_description">How last week went, on Monday mornings.</string>
+    <string name="notify_health_title">%1$s smoke-free</string>
+    <string name="notify_money_title">%1$s not spent on cigarettes</string>
+    <plurals name="notify_money_body">
+        <item quantity="one">Compared with smoking %d a day. That money is yours.</item>
+        <item quantity="other">Compared with smoking %d a day. That money is yours.</item>
+    </plurals>
+    <plurals name="notify_streak_title">
+        <item quantity="one">%d day in a row within your limit</item>
+        <item quantity="other">%d days in a row within your limit</item>
+    </plurals>
+    <plurals name="notify_smoke_free_days_title">
+        <item quantity="one">%d day smoke-free</item>
+        <item quantity="other">%d days smoke-free</item>
+    </plurals>
+    <string name="notify_streak_body">Every one of them counts.</string>
+    <plurals name="notify_resisted_title">
+        <item quantity="one">%d craving resisted</item>
+        <item quantity="other">%d cravings resisted</item>
+    </plurals>
+    <string name="notify_resisted_body">Each one makes the next a little easier.</string>
+    <string name="notify_recap_title">Your week</string>
+    <plurals name="notify_recap_cutting_down">
+        <item quantity="one">%1$s a day on average, within the limit on %2$d of %3$d day.</item>
+        <item quantity="other">%1$s a day on average, within the limit on %2$d of %3$d days.</item>
+    </plurals>
+    <string name="notify_recap_money">%1$s not spent on smoking.</string>
+    <plurals name="notify_recap_resisted">
+        <item quantity="one">%d craving resisted.</item>
+        <item quantity="other">%d cravings resisted.</item>
+    </plurals>
+
+    <!-- Staying smoke-free -->
+    <string name="nav_journey">Journey</string>
+    <plurals name="clean_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="clean_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <string name="clean_since">Since %1$s</string>
+    <plurals name="clean_slips">
+        <item quantity="one">%d slip</item>
+        <item quantity="other">%d slips</item>
+    </plurals>
+    <string name="clean_since_last">%1$s since the last one</string>
+    <string name="slip_action">I had one</string>
+    <string name="slip_title">Had one?</string>
+    <string name="slip_body">It happens to most people who quit. It\'s noted honestly, and your time since quitting stays. A slip only turns into smoking again if the next one follows, so make this the last.</string>
+    <string name="at_risk_title">Slips are adding up</string>
+    <string name="at_risk_body">You smoked on %1$d of the last 7 days. That\'s how the habit creeps back. Look at what set them off and plan around it, starting today.</string>
+    <string name="at_risk_action">See your triggers</string>
+    <string name="again_title">Smoking again?</string>
+    <plurals name="again_body">
+        <item quantity="one">You\'ve smoked every day for %1$d day. That\'s not the end: most people who quit for good needed a few tries. Start again with a new quit day, or cut down first.</item>
+        <item quantity="other">You\'ve smoked every day for %1$d days. That\'s not the end: most people who quit for good needed a few tries. Start again with a new quit day, or cut down first.</item>
+    </plurals>
+    <string name="again_new_quit_day">New quit day: today</string>
+    <string name="again_cut_down">Cut down first</string>
+    <string name="again_confirm_title">Start again today?</string>
+    <string name="again_confirm_body">Your smoke-free clock starts now. Your habit and pack price stay as they are.</string>
+    <string name="again_confirm_yes">Start again</string>
+    <string name="health_slip_note">The first hours start again after each cigarette; the longer-term benefits count from your quit day.</string>
+
+    <!-- Wait it out -->
+    <plurals name="wait_offer">
+        <item quantity="one">Still strong? Wait %1$d minute before deciding. Cravings usually fade by then.</item>
+        <item quantity="other">Still strong? Wait %1$d minutes before deciding. Cravings usually fade by then.</item>
+    </plurals>
+    <plurals name="wait_action">
+        <item quantity="one">Wait %1$d minute</item>
+        <item quantity="other">Wait %1$d minutes</item>
+    </plurals>
+    <plurals name="wait_started">
+        <item quantity="one">Waiting %1$d minute. You\'ll get a reminder to check in.</item>
+        <item quantity="other">Waiting %1$d minutes. You\'ll get a reminder to check in.</item>
+    </plurals>
+    <string name="wait_title">Waiting it out</string>
+    <string name="wait_body">Do something else for a bit: a glass of water, a short walk, a message to someone.</string>
+    <plurals name="wait_done_title">
+        <item quantity="one">%1$d minute. Did it pass?</item>
+        <item quantity="other">%1$d minutes. Did it pass?</item>
+    </plurals>
+    <string name="wait_done_body">If the craving is gone, it counts as resisted.</string>
+    <string name="wait_passed">It passed</string>
+    <string name="wait_stop">Stop waiting</string>
+    <string name="wait_not_passed">Not really</string>
+
+    <!-- Nicotine replacement -->
+    <string name="nrt_title">Nicotine replacement</string>
+    <string name="nrt_none_today">None today</string>
+    <string name="nrt_count">%1$s ×%2$d</string>
+    <string name="nrt_action">Used one</string>
+    <string name="nrt_dialog_title">Which one?</string>
+    <string name="nrt_save">Save</string>
+    <string name="nrt_patch">Patch</string>
+    <string name="nrt_gum">Gum</string>
+    <string name="nrt_lozenge">Lozenge</string>
+    <string name="nrt_inhaler">Inhaler</string>
+    <string name="nrt_spray">Spray</string>
+    <plurals name="nrt_stats_caption">
+        <item quantity="one">Per week, the last %1$d week</item>
+        <item quantity="other">Per week, the last %1$d weeks</item>
+    </plurals>
+    <string name="nrt_stats_empty">Nothing noted yet.</string>
+    <string name="more_tracking">Tracking</string>
+    <string name="more_nrt">Nicotine replacement</string>
+    <string name="more_nrt_body">Note patches, gum and the like, and see whether you\'re using less over time.</string>
+
+    <!-- Pack price -->
+    <string name="price_action">Pack price %1$s · change</string>
+    <string name="price_dialog_title">New pack price</string>
+    <string name="price_dialog_body">From today on. Cigarettes already recorded keep the price they had.</string>
+    <string name="price_save">Save</string>
+
+    <!-- Calendar -->
+    <string name="calendar_title">Day by day</string>
+    <string name="calendar_hint">Tap a day to see it.</string>
+    <string name="calendar_show_all">Show all months</string>
+    <string name="calendar_show_less">Show fewer</string>
+    <string name="calendar_legend_smoke_free">Smoke-free</string>
+    <string name="calendar_legend_within">Within the limit</string>
+    <string name="calendar_legend_over">Over the limit</string>
+    <string name="calendar_legend_slip">Slip</string>
+    <string name="calendar_day_smoke_free">%1$s: smoke-free</string>
+    <plurals name="calendar_day_slip">
+        <item quantity="one">%1$s: %2$d cigarette (a slip)</item>
+        <item quantity="other">%1$s: %2$d cigarettes (a slip)</item>
+    </plurals>
+    <string name="calendar_day_within">%1$s: %2$d of %3$d</string>
+    <string name="calendar_day_over">%1$s: %2$d of %3$d, over the limit</string>
+    <string name="calendar_so_far">%1$s (so far)</string>
+
+    <!-- Journey -->
+    <string name="journey_title">Since you quit</string>
+    <string name="journey_details">Details</string>
+    <string name="journey_days">Days</string>
+    <string name="journey_not_smoked">Cigarettes not smoked</string>
+    <string name="journey_resisted">Cravings resisted</string>
+    <string name="journey_slips">Slips</string>
+    <string name="journey_no_slips">None</string>
+    <plurals name="journey_slip_days">
+        <item quantity="one">on %d day</item>
+        <item quantity="other">on %d days</item>
+    </plurals>
+    <string name="recap_smoke_free_days">Smoke-free days</string>
+    <string name="recap_slips">Slips</string>
+    <string name="recap_top_craving">Cravings came most with</string>
+
+    <!-- Notifications and widgets, smoke-free -->
+    <string name="notify_channel_craving">Waiting out a craving</string>
+    <string name="notify_channel_craving_description">When a 10-minute wait you started is over.</string>
+    <plurals name="notify_wait_title">
+        <item quantity="one">%1$d minute is up</item>
+        <item quantity="other">%1$d minutes are up</item>
+    </plurals>
+    <string name="notify_wait_body">Did the craving pass? Tap to note it.</string>
+    <plurals name="notify_recap_smoke_free">
+        <item quantity="one">%1$d of %2$d day smoke-free.</item>
+        <item quantity="other">%1$d of %2$d days smoke-free.</item>
+    </plurals>
+    <string name="widget_not_spent">%1$s not spent</string>
+    <plurals name="widget_resisted_total">
+        <item quantity="one">%d craving resisted</item>
+        <item quantity="other">%d cravings resisted</item>
+    </plurals>
+    <string name="widget_slips_week">Smoked on %1$d of the last 7 days</string>
+    <string name="widget_next_benefit">Next, in %1$s:</string>
+
+    <!-- Today's cigarettes against the timer, and the year recap. -->
+    <string name="cigarettes_today_title">Today\'s cigarettes</string>
+    <string name="cigarettes_on_time" tools:ignore="PluralsCandidate">%1$d on time</string>
+    <string name="cigarettes_early" tools:ignore="PluralsCandidate">%1$d early</string>
+    <string name="cigarettes_over" tools:ignore="PluralsCandidate">%1$d over the limit</string>
+    <string name="cigarettes_slip">slip</string>
+    <string name="cigarettes_chip_description">%1$s, %2$s</string>
+    <string name="year_title">Your %1$s</string>
+    <string name="year_title_so_far">%1$s so far</string>
+    <string name="year_smoked">Smoked</string>
+    <string name="year_not_smoked">Not smoked</string>
+    <string name="year_timer">Against the timer</string>
+    <string name="year_best_month">Best month</string>
+    <string name="year_best_month_value">%1$s · %2$s a day</string>
+    <string name="year_by_month_average">By month · average a day</string>
+    <string name="year_by_month_smoke_free">By month · smoke-free days</string>
+    <string name="year_month_hint">Tap a month to see it.</string>
+    <string name="year_month_average">%1$s: %2$s a day</string>
+    <plurals name="year_month_smoke_free">
+        <item quantity="one">%1$s: %2$d of %3$d day smoke-free</item>
+        <item quantity="other">%1$s: %2$d of %3$d days smoke-free</item>
+    </plurals>
+    <string name="year_chart_description">Bar chart of the year, month by month.</string>
+
+    <!-- Chain smoking: cigarettes at most 15 minutes after the one before. -->
+    <string name="chain_title">Chain smoking</string>
+    <plurals name="chain_caption">
+        <item quantity="one">Cigarettes %1$d minute or less after the one before, the last 30 days</item>
+        <item quantity="other">Cigarettes %1$d minutes or less after the one before, the last 30 days</item>
+    </plurals>
+    <string name="chain_none">None in the last 30 days.</string>
+    <string name="chain_times">Times</string>
+    <string name="chain_cigarettes">Cigarettes in them</string>
+    <string name="chain_longest">Most in a row</string>
+    <string name="chain_share">Share of all cigarettes</string>
+    <string name="chain_peak">Usually starts around</string>
+    <string name="chain_trend">Against the 30 days before</string>
+    <string name="chain_trend_down">Less often</string>
+    <string name="chain_trend_up">More often</string>
+    <string name="chain_trend_same">The same</string>
+    <plurals name="chain_count">
+        <item quantity="one">%d time</item>
+        <item quantity="other">%d times</item>
+    </plurals>
+    <plurals name="chain_cigarette_count">
+        <item quantity="one">%d cigarette</item>
+        <item quantity="other">%d cigarettes</item>
+    </plurals>
+    <plurals name="cigarettes_chains">
+        <item quantity="one">Back to back once</item>
+        <item quantity="other">Back to back %d times</item>
+    </plurals>
+    <string name="cigarettes_chained_word">back to back</string>
+    <string name="cigarettes_chip_description_chained">%1$s, %2$s, %3$s</string>
 </resources>

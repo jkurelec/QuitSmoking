@@ -1,6 +1,8 @@
 package hr.senea.quitsmoking.debug
 
+import hr.senea.quitsmoking.data.log.CravingEntry
 import hr.senea.quitsmoking.data.log.SmokeEntry
+import hr.senea.quitsmoking.data.log.Trigger
 import hr.senea.quitsmoking.data.plan.PlanStats
 import hr.senea.quitsmoking.data.plan.PricePoint
 import hr.senea.quitsmoking.data.plan.QuitMethod
@@ -20,7 +22,12 @@ object SampleData {
     private const val PRICE_CHANGE_DAY = 10L
     private const val MIN_WEEKS = 8
 
-    data class Result(val plan: QuitPlan, val prices: List<PricePoint>, val entries: Map<Long, List<SmokeEntry>>)
+    data class Result(
+        val plan: QuitPlan,
+        val prices: List<PricePoint>,
+        val entries: Map<Long, List<SmokeEntry>>,
+        val cravings: Map<Long, List<CravingEntry>> = emptyMap()
+    )
 
     fun build(current: QuitPlan, nowMillis: Long, zone: ZoneId = ZoneId.systemDefault()): Result {
         val random = Random(42)
@@ -41,6 +48,7 @@ object SampleData {
         val prices = pricesFor(plan, start)
         val counts = mutableMapOf<Long, Int>()
         val entries = mutableMapOf<Long, List<SmokeEntry>>()
+        val cravings = mutableMapOf<Long, List<CravingEntry>>()
 
         var day = start
         while (!day.isAfter(today)) {
@@ -54,12 +62,30 @@ object SampleData {
             val cost = prices.lastOrNull { it.fromDay <= day.toEpochDay() }?.cost
             val times = timesFor(plan, day, target, random, zone).filter { it <= nowMillis }
             if (times.isNotEmpty() || day.isBefore(today)) {
-                entries[day.toEpochDay()] = times.map { SmokeEntry(it, cost, plan.currencyCode) }
+                entries[day.toEpochDay()] = times.map { SmokeEntry(it, cost, plan.currencyCode, triggerAt(it, random, zone)) }
                 counts[day.toEpochDay()] = times.size
             }
+            // A few resisted cravings, more as the plan goes on.
+            val resisted = timesFor(plan, day, random.nextInt(0, 2 + (day.toEpochDay() - start.toEpochDay()).toInt() / 6), random, zone)
+                .filter { it <= nowMillis }
+            if (resisted.isNotEmpty()) cravings[day.toEpochDay()] = resisted.map { CravingEntry(it, triggerAt(it, random, zone)) }
             day = day.plusDays(1)
         }
-        return Result(plan, prices, entries)
+        return Result(plan, prices, entries, cravings)
+    }
+
+    // Most get a trigger that fits the time of day; some none.
+    private fun triggerAt(millis: Long, random: Random, zone: ZoneId): Trigger? {
+        if (random.nextInt(10) < 2) return null
+        val hour = java.time.Instant.ofEpochMilli(millis).atZone(zone).hour
+        val likely = when (hour) {
+            in 5..9 -> listOf(Trigger.COFFEE, Trigger.COFFEE, Trigger.DRIVING)
+            in 10..11, in 15..16 -> listOf(Trigger.BREAK, Trigger.COFFEE, Trigger.STRESS)
+            in 12..14 -> listOf(Trigger.MEAL, Trigger.MEAL, Trigger.BREAK)
+            in 17..19 -> listOf(Trigger.STRESS, Trigger.DRIVING, Trigger.MEAL)
+            else -> listOf(Trigger.SOCIAL, Trigger.ALCOHOL, Trigger.BOREDOM)
+        }
+        return likely[random.nextInt(likely.size)]
     }
 
     private fun pricesFor(plan: QuitPlan, start: LocalDate): List<PricePoint> {

@@ -13,6 +13,8 @@ import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
+import androidx.glance.action.ActionParameters
+import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
@@ -49,13 +51,20 @@ import hr.senea.quitsmoking.MainActivity
 import hr.senea.quitsmoking.R
 import hr.senea.quitsmoking.data.log.SmokeLog
 import hr.senea.quitsmoking.data.log.SmokeLogStore
+import hr.senea.quitsmoking.data.plan.CleanState
+import hr.senea.quitsmoking.data.plan.HealthMilestone
+import hr.senea.quitsmoking.data.plan.Insights
 import hr.senea.quitsmoking.data.plan.Pace
+import hr.senea.quitsmoking.data.plan.PricePoint
+import hr.senea.quitsmoking.data.plan.SmokeFree
+import hr.senea.quitsmoking.data.plan.SmokeFreeStatus
+import hr.senea.quitsmoking.notify.Notifications
+import hr.senea.quitsmoking.ui.common.formatMoney
 import hr.senea.quitsmoking.data.plan.PlanStats
-import hr.senea.quitsmoking.data.plan.QuitMethod
 import hr.senea.quitsmoking.data.plan.QuitPlan
 import hr.senea.quitsmoking.data.plan.QuitPlanStore
+import hr.senea.quitsmoking.data.settings.SettingsStore
 import hr.senea.quitsmoking.ui.common.clockFormatter
-import hr.senea.quitsmoking.ui.common.mediumDateFormatter
 import hr.senea.quitsmoking.ui.log.LogCigaretteActivity
 import hr.senea.quitsmoking.ui.theme.DarkColorScheme
 import hr.senea.quitsmoking.ui.theme.LightColorScheme
@@ -67,6 +76,7 @@ import kotlinx.coroutines.flow.first
 interface WidgetEntryPoint {
     fun planStore(): QuitPlanStore
     fun smokeLogStore(): SmokeLogStore
+    fun settingsStore(): SettingsStore
 }
 
 fun widgetStores(context: Context): WidgetEntryPoint =
@@ -74,12 +84,14 @@ fun widgetStores(context: Context): WidgetEntryPoint =
 
 private val widgetColors = ColorProviders(light = LightColorScheme, dark = DarkColorScheme)
 
-// The three home-screen widgets, all for cut-down plans:
+// The three home-screen widgets. While cutting down:
 //  - BUTTON (2×1): the cigarette button and whether one is allowed now.
 //  - TODAY: today's count against the limit, the timer, and the button.
 //  - LOG: the same, plus today's cigarettes with their times; ones before their slot or over the
 //    limit are shown in red.
 // The button opens LogCigaretteActivity, which asks for confirmation first.
+// Once smoke-free (or for a "stop now" plan) they show staying smoke-free instead: days, money
+// not spent, cravings resisted, the next health benefit, and the craving button.
 enum class WidgetVariant { BUTTON, TODAY, LOG }
 
 abstract class SmokingWidget(private val variant: WidgetVariant) : GlanceAppWidget() {
@@ -88,6 +100,7 @@ abstract class SmokingWidget(private val variant: WidgetVariant) : GlanceAppWidg
         val stores = widgetStores(context)
         val initialPlan = stores.planStore().plan.first()
         val initialLog = stores.smokeLogStore().log.first()
+        val initialPrices = stores.planStore().prices.first()
         WidgetClock.tick()
         // A newly placed widget needs its first timer alarm; later ones follow data changes.
         WidgetAlarm.scheduleNext(context, initialPlan, initialLog.counts)
@@ -95,9 +108,10 @@ abstract class SmokingWidget(private val variant: WidgetVariant) : GlanceAppWidg
         provideContent {
             val plan by stores.planStore().plan.collectAsState(initialPlan)
             val log by stores.smokeLogStore().log.collectAsState(initialLog)
+            val prices by stores.planStore().prices.collectAsState(initialPrices)
             val now by WidgetClock.now.collectAsState()
             GlanceTheme(colors = widgetColors) {
-                WidgetContent(variant, plan, log, now)
+                WidgetContent(variant, plan, log, prices, now)
             }
         }
     }
@@ -132,7 +146,7 @@ suspend fun hasAnyWidget(context: Context): Boolean {
 }
 
 @Composable
-private fun WidgetContent(variant: WidgetVariant, plan: QuitPlan?, log: SmokeLog, now: Long) {
+private fun WidgetContent(variant: WidgetVariant, plan: QuitPlan?, log: SmokeLog, prices: List<PricePoint>, now: Long) {
     val context = LocalContext.current
     val compact = variant == WidgetVariant.BUTTON
     Column(
@@ -147,18 +161,112 @@ private fun WidgetContent(variant: WidgetVariant, plan: QuitPlan?, log: SmokeLog
     ) {
         when {
             plan == null -> Message(context.getString(R.string.app_name), context.getString(R.string.widget_no_plan), compact)
-            plan.method != QuitMethod.GRADUAL ->
-                Message(context.getString(R.string.app_name), context.getString(R.string.widget_gradual_only), compact)
-            PlanStats.smokeFreeSinceMillis(plan, now) != null -> Message(
-                context.getString(R.string.widget_smoke_free_title),
-                context.getString(R.string.widget_smoke_free_body, plan.smokeFreeDate.format(mediumDateFormatter)),
-                compact
-            )
-            compact -> ButtonContent(plan, log, now)
-            else -> TodayContent(plan, log, now, withList = variant == WidgetVariant.LOG)
+            else -> {
+                val status = SmokeFree.status(plan, now, log)
+                when {
+                    status != null -> SmokeFreeContent(variant, plan, status, log, prices, now)
+                    compact -> ButtonContent(plan, log, now)
+                    else -> TodayContent(plan, log, now, withList = variant == WidgetVariant.LOG)
+                }
+            }
         }
     }
 }
+
+// Staying smoke-free: days since quitting, money not spent, and (larger sizes) cravings resisted
+// and the next health benefit; slips adding up are mentioned plainly.
+@Composable
+private fun ColumnScope.SmokeFreeContent(
+    variant: WidgetVariant,
+    plan: QuitPlan,
+    status: SmokeFreeStatus,
+    log: SmokeLog,
+    prices: List<PricePoint>,
+    now: Long
+) {
+    val context = LocalContext.current
+    val colors = GlanceTheme.colors
+    val elapsed = now - status.quitMillis
+    val days = (elapsed / DAY_MILLIS).toInt()
+    val duration = if (days >= 1) context.resources.getQuantityString(R.plurals.clean_days, days, days)
+    else (elapsed / HOUR_MILLIS).toInt().let { context.resources.getQuantityString(R.plurals.clean_hours, it, it) }
+    val saved = PlanStats.savings(plan, now, log, prices).moneyNotSpent
+    val savedText = saved?.let { context.getString(R.string.widget_not_spent, formatMoney(it, plan.currencyCode)) }
+
+    if (variant == WidgetVariant.BUTTON) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
+            CravingButton(size = 44)
+            Spacer(modifier = GlanceModifier.width(10.dp))
+            Column {
+                Text(
+                    text = duration,
+                    style = TextStyle(color = colors.primary, fontSize = 15.sp, fontWeight = FontWeight.Bold),
+                    maxLines = 1
+                )
+                Text(
+                    text = savedText ?: context.getString(R.string.widget_smoke_free_title),
+                    style = TextStyle(color = colors.onSurfaceVariant, fontSize = 12.sp),
+                    maxLines = 1
+                )
+            }
+        }
+        return
+    }
+
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = GlanceModifier.fillMaxWidth()) {
+        Column(modifier = GlanceModifier.defaultWeight()) {
+            Text(
+                text = context.getString(R.string.widget_smoke_free_title),
+                style = TextStyle(color = colors.onSurfaceVariant, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            )
+            Text(
+                text = duration,
+                style = TextStyle(color = colors.primary, fontSize = 30.sp, fontWeight = FontWeight.Bold),
+                maxLines = 1
+            )
+        }
+        CravingButton(size = 48)
+    }
+    if (savedText != null) {
+        Text(text = savedText, style = TextStyle(color = colors.onSurface, fontSize = 15.sp, fontWeight = FontWeight.Medium))
+    }
+    val resisted = Insights.resistedTotal(log)
+    if (resisted > 0) {
+        Text(
+            text = context.resources.getQuantityString(R.plurals.widget_resisted_total, resisted, resisted),
+            style = TextStyle(color = colors.onSurfaceVariant, fontSize = 13.sp)
+        )
+    }
+    if (status.state == CleanState.AT_RISK || status.state == CleanState.SMOKING_AGAIN) {
+        Spacer(modifier = GlanceModifier.height(4.dp))
+        Text(
+            text = context.getString(R.string.widget_slips_week, status.smokingDaysLastWeek),
+            style = TextStyle(color = colors.tertiary, fontSize = 13.sp, fontWeight = FontWeight.Medium),
+            maxLines = 2
+        )
+    }
+    if (variant == WidgetVariant.LOG) {
+        val next = HealthMilestone.entries
+            .map { it to SmokeFree.healthStartMillis(status, it) + it.afterMillis }
+            .filter { (_, at) -> at > now }
+            .minByOrNull { (_, at) -> at }
+        if (next != null) {
+            Spacer(modifier = GlanceModifier.height(10.dp))
+            Text(
+                text = context.getString(R.string.widget_next_benefit, context.getString(Notifications.healthWhen(next.first))),
+                style = TextStyle(color = colors.onSurfaceVariant, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+            )
+            Text(
+                text = context.getString(Notifications.healthBenefit(next.first)),
+                style = TextStyle(color = colors.onSurface, fontSize = 14.sp),
+                maxLines = 3
+            )
+        }
+    }
+}
+
+private const val HOUR_MILLIS = 60 * 60 * 1000L
+private const val DAY_MILLIS = 24 * HOUR_MILLIS
 
 private data class TodayState(val smoked: Int, val limit: Int, val pace: Pace) {
     val over: Boolean get() = smoked > limit
@@ -230,6 +338,8 @@ private fun ColumnScope.TodayContent(plan: QuitPlan, log: SmokeLog, now: Long, w
                 )
             }
         }
+        CravingButton(size = 40)
+        Spacer(modifier = GlanceModifier.width(8.dp))
         SmokeButton(size = 52)
     }
     Spacer(modifier = GlanceModifier.height(8.dp))
@@ -331,6 +441,33 @@ private fun SmokeButton(size: Int) {
         )
     }
 }
+
+// The round teal "I wanted one, but didn't" button; records a resisted craving.
+@Composable
+private fun CravingButton(size: Int) {
+    val colors = GlanceTheme.colors
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = GlanceModifier
+            .size(size.dp)
+            .background(colors.primaryContainer)
+            .cornerRadius((size / 2).dp)
+            .clickable(
+                actionStartActivity<LogCigaretteActivity>(
+                    actionParametersOf(cravingKey to true)
+                )
+            )
+    ) {
+        Image(
+            provider = ImageProvider(R.drawable.ic_craving),
+            contentDescription = LocalContext.current.getString(R.string.craving_action),
+            colorFilter = ColorFilter.tint(colors.onPrimaryContainer),
+            modifier = GlanceModifier.size((size / 2).dp)
+        )
+    }
+}
+
+private val cravingKey = ActionParameters.Key<Boolean>(LogCigaretteActivity.EXTRA_CRAVING)
 
 @Composable
 private fun Message(title: String, body: String, compact: Boolean) {

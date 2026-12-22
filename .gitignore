@@ -12,3 +12,8 @@ local.properties
 # Kotlin compiler caches and local Claude Code settings
 .kotlin/
 .claude/
+
+# Release signing: never commit
+keystore.properties
+*.jks
+*.keystore

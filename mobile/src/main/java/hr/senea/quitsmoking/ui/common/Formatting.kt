@@ -3,7 +3,9 @@ package hr.senea.quitsmoking.ui.common
 import android.content.Context
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -64,8 +66,20 @@ fun milestoneLabel(days: Int): String = when {
 }
 
 // An amount in the plan's currency, in the device's number style (e.g. "6,50 €" or "€6.50").
-fun formatMoney(amount: Double, currencyCode: String?, locale: Locale = Locale.getDefault()): String {
+fun formatMoney(amount: Double, currencyCode: String?, locale: Locale = Locale.getDefault(), wholeUnits: Boolean = false): String {
     val currency = currencyCode?.let { runCatching { Currency.getInstance(it) }.getOrNull() }
-        ?: return NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = 2 }.format(amount)
-    return NumberFormat.getCurrencyInstance(locale).apply { this.currency = currency }.format(amount)
+        ?: return NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = if (wholeUnits) 0 else 2 }.format(amount)
+    return NumberFormat.getCurrencyInstance(locale).apply {
+        this.currency = currency
+        if (wholeUnits) {
+            minimumFractionDigits = 0
+            maximumFractionDigits = 0
+        }
+    }.format(amount)
 }
+
+// The app's language as the UI sees it. Reading it through the configuration means text
+// redraws when the language changes, which Locale.getDefault() alone doesn't do.
+@Composable
+@ReadOnlyComposable
+fun currentLocale(): Locale = LocalConfiguration.current.locales[0]

@@ -2,6 +2,7 @@ package hr.senea.quitsmoking.data.plan
 
 import hr.senea.quitsmoking.data.log.SmokeEntry
 import hr.senea.quitsmoking.data.log.SmokeLog
+import hr.senea.quitsmoking.data.log.Trigger
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -185,6 +186,15 @@ object PlanStats {
                 if (to == until) break
                 day = day.plusDays(1)
             }
+            // Slips: those cigarettes were smoked (and paid for) after all.
+            val lastDay = if (excludeToday) today.toEpochDay() - 1 else today.toEpochDay()
+            SmokeFree.slipsByDay(plan, since, log).filterKeys { it <= lastDay }.forEach { (day, slips) ->
+                val entries = log.entries[day].orEmpty().filter { it.atMillis >= since }
+                val untimed = slips - entries.size
+                notSmoked -= slips
+                notSpent -= entries.sumOf { it.cost ?: pricing.priceOn(LocalDate.ofEpochDay(day)) } +
+                    untimed * pricing.priceOn(LocalDate.ofEpochDay(day))
+            }
         }
 
         val startDay = plan.startDate(zone).toEpochDay()
@@ -364,13 +374,13 @@ object PlanStats {
         plan.packPrice?.let { price -> price / plan.cigarettesPerPack }
 
     // The record for a cigarette smoked now, with its cost at today's price.
-    fun newEntry(plan: QuitPlan, atMillis: Long): SmokeEntry =
-        SmokeEntry(atMillis = atMillis, cost = costPerCigarette(plan), currencyCode = plan.currencyCode)
+    fun newEntry(plan: QuitPlan, atMillis: Long, trigger: Trigger? = null): SmokeEntry =
+        SmokeEntry(atMillis = atMillis, cost = costPerCigarette(plan), currencyCode = plan.currencyCode, trigger = trigger)
 
     // Prices for past days: each logged cigarette's recorded cost, and for days without one, the
     // price that applied then (price history). Costs recorded in another currency than the
     // plan's (the user switched) can't be added up, so those are valued at that day's price.
-    private class Pricing(private val plan: QuitPlan, private val prices: List<PricePoint>, private val log: SmokeLog) {
+    internal class Pricing(private val plan: QuitPlan, private val prices: List<PricePoint>, private val log: SmokeLog) {
         private val current = costPerCigarette(plan)
         val known: Boolean = current != null
 

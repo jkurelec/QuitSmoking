@@ -1,6 +1,41 @@
 <resources>
     <string name="app_name">Quit Smoking</string>
-    <string name="hello_world">Hello, %1$s!</string>
-    <string name="tile_label">Example tile</string>
-    <string name="complication_label">Example complication</string>
+    <string name="tile_label">Cigarettes today</string>
+    <string name="complication_label">Cigarettes today</string>
+    <string name="complication_days">%1$dd</string>
+
+    <string name="watch_today">Today</string>
+    <string name="watch_smoke_free">Smoke-free</string>
+    <string name="watch_count">%1$d / %2$d</string>
+    <string name="watch_allowed">You can have one now</string>
+    <string name="watch_next_at">Next one at %1$s</string>
+    <string name="watch_done">That\'s all for today</string>
+    <string name="watch_over">Over today\'s limit</string>
+    <string name="watch_smoke">I\'m smoking one</string>
+    <string name="watch_craving">I resisted one</string>
+    <plurals name="watch_resisted_today">
+        <item quantity="one">%d resisted today</item>
+        <item quantity="other">%d resisted today</item>
+    </plurals>
+    <string name="watch_confirm_title">Having one now?</string>
+    <string name="watch_confirm_allowed">That\'ll be %1$d of today\'s %2$d.</string>
+    <string name="watch_confirm_early">Your next one is planned for %1$s. Having it now means a longer wait for the one after.</string>
+    <plurals name="watch_confirm_over">
+        <item quantity="one">That\'s past today\'s %d. Each one over lowers tomorrow\'s limit by 1.</item>
+        <item quantity="other">That\'s past today\'s %d. Each one over lowers tomorrow\'s limit by 1.</item>
+    </plurals>
+    <string name="watch_smoke_done">Noted on your phone</string>
+    <string name="watch_craving_done">Nice. Noted on your phone</string>
+    <string name="watch_phone_unreachable">Couldn\'t reach your phone. Try again when it\'s nearby.</string>
+    <string name="watch_no_data">Open QuitSmoking on your phone to connect.</string>
+    <string name="watch_no_plan">Set up your plan on your phone first.</string>
+    <string name="watch_open">Open</string>
+    <plurals name="watch_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+    <plurals name="watch_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
 </resources>

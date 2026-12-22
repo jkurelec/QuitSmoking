@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 2×1: the cigarette button and whether one is allowed now. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="UnusedAttribute"
     android:description="@string/widget_button_description"
     android:initialLayout="@layout/glance_default_loading_layout"
     android:minWidth="110dp"
