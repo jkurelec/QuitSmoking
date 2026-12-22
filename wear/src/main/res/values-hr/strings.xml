@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Quit Smoking</string>
+    <string name="tile_label">Cigarete danas</string>
+    <string name="complication_label">Cigarete danas</string>
+    <string name="complication_days">%1$dd</string>
+
+    <string name="watch_today">Danas</string>
+    <string name="watch_smoke_free">Bez cigareta</string>
+    <string name="watch_count">%1$d / %2$d</string>
+    <string name="watch_allowed">Sad možeš jednu</string>
+    <string name="watch_next_at">Sljedeća u %1$s</string>
+    <string name="watch_done">To je sve za danas</string>
+    <string name="watch_over">Preko ograničenja</string>
+    <string name="watch_smoke">Pušim jednu</string>
+    <string name="watch_craving">Odbijam želju</string>
+    <plurals name="watch_resisted_today">
+        <item quantity="one">Danas odbijeno: %d</item>
+        <item quantity="few">Danas odbijeno: %d</item>
+        <item quantity="other">Danas odbijeno: %d</item>
+    </plurals>
+    <string name="watch_confirm_title">Pališ jednu sada?</string>
+    <string name="watch_confirm_allowed">Bit će to %1$d. od današnjih %2$d.</string>
+    <string name="watch_confirm_early">Sljedeća je planirana za %1$s. Ako je zapališ sada, dulje ćeš čekati na onu iza nje.</string>
+    <plurals name="watch_confirm_over">
+        <item quantity="one">To prelazi današnje ograničenje od %d. Svaka preko ograničenja smanjuje sutrašnje za 1.</item>
+        <item quantity="few">To prelazi današnje ograničenje od %d. Svaka preko ograničenja smanjuje sutrašnje za 1.</item>
+        <item quantity="other">To prelazi današnje ograničenje od %d. Svaka preko ograničenja smanjuje sutrašnje za 1.</item>
+    </plurals>
+    <string name="watch_smoke_done">Zabilježeno na telefonu</string>
+    <string name="watch_craving_done">Bravo. Zabilježeno na telefonu</string>
+    <string name="watch_phone_unreachable">Telefon nije dostupan. Pokušaj ponovno kad bude blizu.</string>
+    <string name="watch_no_data">Otvori QuitSmoking na telefonu za povezivanje.</string>
+    <string name="watch_no_plan">Najprije postavi plan na telefonu.</string>
+    <string name="watch_open">Otvori</string>
+    <plurals name="watch_days">
+        <item quantity="one">%d dan</item>
+        <item quantity="few">%d dana</item>
+        <item quantity="other">%d dana</item>
+    </plurals>
+    <plurals name="watch_hours">
+        <item quantity="one">%d sat</item>
+        <item quantity="few">%d sata</item>
+        <item quantity="other">%d sati</item>
+    </plurals>
+</resources>

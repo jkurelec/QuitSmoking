@@ -1,0 +1,43 @@
+# Builds both apps and runs every test on each push and pull request.
+name: Build and test
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # gradlew is committed from Windows without the executable bit.
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit, screen and store tests
+        run: ./gradlew :mobile:testDebugUnitTest :wear:testDebugUnitTest --stacktrace
+
+      - name: Build debug and release (unsigned)
+        run: ./gradlew :mobile:assembleDebug :wear:assembleDebug :mobile:assembleRelease :wear:assembleRelease
+
+      - name: Test reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            mobile/build/reports/tests
+            mobile/build/screenshots
+            wear/build/reports/tests

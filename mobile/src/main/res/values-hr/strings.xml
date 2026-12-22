@@ -1,0 +1,721 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Quit Smoking</string>
+
+    <string name="auth_title_register">Izradi račun</string>
+    <string name="auth_title_login">Lijepo te opet vidjeti</string>
+    <string name="auth_label_username">Korisničko ime</string>
+    <string name="auth_label_first_name">Ime</string>
+    <string name="auth_label_last_name">Prezime</string>
+    <string name="auth_label_email">E-pošta</string>
+    <string name="auth_email_supporting_text">Upiši valjanu adresu e-pošte</string>
+    <string name="auth_label_username_or_email">Korisničko ime ili e-pošta</string>
+    <string name="auth_label_password">Lozinka</string>
+    <string name="auth_label_confirm_password">Potvrdi lozinku</string>
+    <string name="auth_action_register">Registriraj se</string>
+    <string name="auth_action_login">Prijavi se</string>
+    <string name="auth_switch_to_login">Već imaš račun? Prijavi se</string>
+    <string name="auth_switch_to_register">Nemaš račun? Registriraj se</string>
+    <string name="auth_error_username">Korisničko ime mora imati 4–15 znakova, samo slova i brojke</string>
+    <string name="auth_error_firstname">Ime mora imati 3–15 znakova, samo slova</string>
+    <string name="auth_error_lastname">Prezime mora imati 3–15 znakova, samo slova</string>
+    <string name="auth_error_password">Lozinka treba imati najmanje 8 znakova, velika i mala slova, broj i poseban znak</string>
+    <string name="invalid_email">Upiši valjanu adresu e-pošte</string>
+    <string name="passwords_do_not_match">Lozinke se ne podudaraju</string>
+
+    <string name="auth_action_continue">Nastavi</string>
+    <string name="auth_action_back">Natrag</string>
+    <string name="auth_register_step_details">Korak 1 od 2 · Tvoji podaci</string>
+    <string name="auth_register_step_password">Korak 2 od 2 · Odaberi lozinku</string>
+    <string name="loading">Pričekaj</string>
+
+    <!-- Common -->
+    <string name="action_ok">U redu</string>
+    <string name="action_cancel">Odustani</string>
+
+    <!-- Setup -->
+    <string name="setup_action_continue">Nastavi</string>
+    <string name="setup_action_back">Natrag</string>
+    <string name="setup_step_method">Korak %1$d od %2$d · Odaberi pristup</string>
+    <string name="setup_step_habits">Korak %1$d od %2$d · Tvoje pušačke navike</string>
+    <string name="setup_step_quit_day">Korak %1$d od %2$d · Dan prestanka</string>
+    <string name="setup_step_pace">Korak %1$d od %2$d · Tvoj tempo</string>
+    <string name="setup_step_awake">Korak %1$d od %2$d · Tvoj dan</string>
+    <string name="setup_awake_title">Kad obično ustaješ i liježeš?</string>
+    <string name="setup_awake_wake">Buđenje</string>
+    <string name="setup_awake_sleep">Odlazak na spavanje</string>
+    <string name="setup_awake_explain">Cigarete za svaki dan raspoređuju se kroz ove sate, a odbrojavanje pokazuje kad je dopuštena sljedeća.</string>
+    <string name="setup_awake_example">Ovaj tjedan: %1$s, otprilike jedna svakih %2$s.</string>
+    <string name="setup_awake_error">Između buđenja i odlaska na spavanje neka budu barem 4 sata.</string>
+
+    <string name="setup_method_title">Kako želiš prestati?</string>
+    <string name="setup_method_now_title">Prestani danas</string>
+    <string name="setup_method_now_description">Potpuno prestani, od sada.</string>
+    <string name="setup_method_gradual_title">Smanjuj postupno</string>
+    <string name="setup_method_gradual_description">Puši malo manje svaki tjedan dok ne dođeš do nule.</string>
+
+    <string name="setup_habits_title">Koliko pušiš?</string>
+    <string name="setup_label_per_day">Cigareta dnevno</string>
+    <string name="setup_label_per_pack">Cigareta u kutiji</string>
+    <string name="setup_label_pack_price">Cijena kutije</string>
+    <string name="setup_pack_price_hint">Služi za prikaz koliko novca uštediš</string>
+    <string name="setup_error_per_day">Upiši broj od 1 do 200</string>
+    <string name="setup_error_per_pack">Upiši broj od 1 do 100</string>
+    <string name="setup_error_pack_price">Upiši cijenu, npr. 5,50</string>
+
+    <string name="setup_quit_day_title">Kada prestaješ?</string>
+    <string name="setup_quit_now_title">Od sada</string>
+    <string name="setup_quit_now_description">Vrijeme bez cigareta počinje se brojati danas.</string>
+    <string name="setup_quit_earlier_title">Već ne pušim</string>
+    <string name="setup_quit_earlier_description">Odaberi dan zadnje cigarete.</string>
+    <string name="setup_quit_earlier_picked">Zadnja cigareta: %1$s · dodirni za promjenu</string>
+    <string name="setup_action_start_quit">Kreni bez cigareta</string>
+
+    <string name="setup_pace_title">Odaberi tempo</string>
+    <plurals name="setup_pace_weeks">
+        <item quantity="one">%d tjedan</item>
+        <item quantity="few">%d tjedna</item>
+        <item quantity="other">%d tjedana</item>
+    </plurals>
+    <string name="setup_pace_smoke_free_by">Bez cigareta do %1$s</string>
+    <string name="setup_pace_preview_title">Tvoje dnevno ograničenje</string>
+    <string name="setup_pace_preview_week">Tjedan %1$d</string>
+    <plurals name="setup_pace_preview_limit">
+        <item quantity="one">najviše %d dnevno</item>
+        <item quantity="few">najviše %d dnevno</item>
+        <item quantity="other">najviše %d dnevno</item>
+    </plurals>
+    <string name="setup_pace_preview_smoke_free">bez cigareta</string>
+    <string name="setup_action_start_plan">Započni plan</string>
+    <string name="setup_action_keep_plan">Zadrži trenutni plan</string>
+
+    <!-- Home: bottom bar -->
+    <string name="nav_today">Danas</string>
+    <string name="nav_plan">Plan</string>
+    <string name="nav_account">Račun</string>
+    <string name="nav_stats">Statistika</string>
+    <string name="nav_more">Više</string>
+
+    <!-- Home: Today tab -->
+    <string name="today_smoke_free_for">Bez cigareta već</string>
+    <string name="today_next_milestone">Sljedeće: %1$s · još %2$s</string>
+    <string name="today_all_milestones">Više od godinu dana bez cigareta. Sve prekretnice su dostignute!</string>
+    <plurals name="home_today_limit">
+        <item quantity="one">Danas: najviše %d cigareta</item>
+        <item quantity="few">Danas: najviše %d cigarete</item>
+        <item quantity="other">Danas: najviše %d cigareta</item>
+    </plurals>
+    <string name="today_smoked_count">%1$d / %2$d</string>
+    <string name="today_over_limit">Preko današnjeg ograničenja. Sutra je novi dan.</string>
+    <plurals name="today_days_to_smoke_free">
+        <item quantity="one">Još %1$d dan · bez cigareta od %2$s</item>
+        <item quantity="few">Još %1$d dana · bez cigareta od %2$s</item>
+        <item quantity="other">Još %1$d dana · bez cigareta od %2$s</item>
+    </plurals>
+
+    <plurals name="today_penalty">
+        <item quantity="one">−%d jer je jučer ograničenje prijeđeno</item>
+        <item quantity="few">−%d jer je jučer ograničenje prijeđeno</item>
+        <item quantity="other">−%d jer je jučer ograničenje prijeđeno</item>
+    </plurals>
+
+    <!-- Home: weekly card (cut-down plans) -->
+    <plurals name="week_title">
+        <item quantity="one">Zadnji %d dan</item>
+        <item quantity="few">Zadnja %d dana</item>
+        <item quantity="other">Zadnjih %d dana</item>
+    </plurals>
+    <string name="week_title_today">Danas zasad</string>
+    <string name="week_status_below">Ispod cilja</string>
+    <string name="week_status_on">Na cilju</string>
+    <string name="week_status_above">Iznad cilja</string>
+    <string name="week_average">%1$s dnevno · cilj %2$s</string>
+    <string name="week_hours_title">Kada pušiš · prosjek po danu</string>
+    <string name="week_hours_hint">Dodirni stupac da vidiš taj sat.</string>
+    <string name="week_hours_selected">%1$s–%2$s · %3$s dnevno</string>
+    <string name="week_hours_empty">Dodirni gumb s cigaretom svaki put kad zapališ pa ćeš vidjeti kada najviše pušiš.</string>
+    <string name="week_hours_description">Stupčasti grafikon cigareta po satima u danu. Najviše oko %1$s.</string>
+
+    <!-- Home: money card -->
+    <string name="money_title">Novac</string>
+    <string name="money_long_term">Nije potrošeno na pušenje</string>
+    <plurals name="money_baseline">
+        <item quantity="one">U odnosu na nekadašnje pušenje od %d dnevno</item>
+        <item quantity="few">U odnosu na nekadašnje pušenje od %d dnevno</item>
+        <item quantity="other">U odnosu na nekadašnje pušenje od %d dnevno</item>
+    </plurals>
+    <plurals name="money_not_smoked">
+        <item quantity="one">%d nepopušena cigareta</item>
+        <item quantity="few">%d nepopušene cigarete</item>
+        <item quantity="other">%d nepopušenih cigareta</item>
+    </plurals>
+    <string name="money_plan">Pridržavanje plana</string>
+    <string name="money_plan_under">Ušteđeno ostajanjem ispod dnevnih ograničenja</string>
+    <string name="money_plan_over">Izgubljeno prelaženjem dnevnih ograničenja</string>
+    <string name="money_plan_over_short">Preko ograničenja</string>
+    <string name="money_plan_even">Točno prema dnevnim ograničenjima</string>
+    <plurals name="money_plan_cigarettes">
+        <item quantity="one">%1$s cigareta</item>
+        <item quantity="few">%1$s cigarete</item>
+        <item quantity="other">%1$s cigareta</item>
+    </plurals>
+    <string name="money_spent_today">Potrošeno danas</string>
+    <string name="money_spent_week">Potrošeno u zadnjih 7 dana</string>
+    <string name="money_total_title">Od početka</string>
+    <string name="money_total_spent">Potrošeno na cigarete</string>
+    <string name="money_total_saved">Ušteđeno</string>
+    <plurals name="money_total_caption">
+        <item quantity="one">Ušteđeno je ono što bi otišlo na %d cigaretu dnevno, umanjeno za ono što je stvarno potrošeno. Do jučer.</item>
+        <item quantity="few">Ušteđeno je ono što bi otišlo na %d cigarete dnevno, umanjeno za ono što je stvarno potrošeno. Do jučer.</item>
+        <item quantity="other">Ušteđeno je ono što bi otišlo na %d cigareta dnevno, umanjeno za ono što je stvarno potrošeno. Do jučer.</item>
+    </plurals>
+    <string name="money_plan_this_week">Zadnjih 7 dana: %1$s</string>
+
+    <!-- Timer -->
+    <string name="timer_next_in">Sljedeća za</string>
+    <string name="timer_at">u %1$s</string>
+
+    <!-- Health (WHO timeline) -->
+    <string name="health_title">Tvoje zdravlje</string>
+    <string name="health_since_last">Od zadnje cigarete: %1$s</string>
+    <string name="health_since_quit">Od prestanka: %1$s</string>
+    <string name="health_source">Izvor: Svjetska zdravstvena organizacija,</string>
+    <string name="health_source_link">Zdravstvene prednosti prestanka pušenja</string>
+    <string name="health_20_min_when">20 minuta</string>
+    <string name="health_20_min">Puls i krvni tlak se snižavaju.</string>
+    <string name="health_12_h_when">12 sati</string>
+    <string name="health_12_h">Razina ugljikova monoksida u krvi vraća se na normalnu.</string>
+    <string name="health_12_w_when">2–12 tjedana</string>
+    <string name="health_12_w">Cirkulacija se poboljšava, a plućna funkcija raste.</string>
+    <string name="health_9_m_when">1–9 mjeseci</string>
+    <string name="health_9_m">Kašalj i nedostatak zraka se smanjuju.</string>
+    <string name="health_1_y_when">1 godina</string>
+    <string name="health_1_y">Rizik od koronarne bolesti srca otprilike je upola manji nego kod pušača.</string>
+    <string name="health_5_y_when">5–15 godina</string>
+    <string name="health_5_y">Rizik od moždanog udara pada na razinu nepušača.</string>
+    <string name="health_10_y_when">10 godina</string>
+    <string name="health_10_y">Rizik od raka pluća pada na otprilike polovicu rizika kod pušača; smanjuje se rizik od raka usne šupljine, grla, jednjaka, mokraćnog mjehura, vrata maternice i gušterače.</string>
+    <string name="health_15_y_when">15 godina</string>
+    <string name="health_15_y">Rizik od koronarne bolesti srca jednak je kao kod nepušača.</string>
+
+    <!-- Plan tab: progress -->
+    <string name="plan_progress_title">Kako ti ide</string>
+    <string name="plan_until_yesterday">Do jučer: današnji dan još traje.</string>
+    <string name="plan_first_day">Tvoj prvi dan još traje. Brojke kreću od sutra.</string>
+    <string name="plan_total_smoked">Popušeno od početka</string>
+    <string name="plan_average">Prosjek dnevno</string>
+    <string name="plan_days_within">Dani unutar ograničenja</string>
+    <string name="plan_days_within_value">%1$d od %2$d</string>
+    <plurals name="plan_chart_title">
+        <item quantity="one">Popušeno i ograničenje · zadnji %d dan</item>
+        <item quantity="few">Popušeno i ograničenje · zadnja %d dana</item>
+        <item quantity="other">Popušeno i ograničenje · zadnjih %d dana</item>
+    </plurals>
+    <string name="plan_chart_smoked">Popušeno</string>
+    <string name="plan_chart_limit">Dnevno ograničenje</string>
+    <string name="plan_chart_hint">Dodirni dan da ga vidiš.</string>
+    <string name="plan_chart_selected">%1$s · %2$s, ograničenje %3$d</string>
+    <string name="plan_chart_smoked_value">popušeno %1$d</string>
+    <string name="plan_chart_not_recorded">ništa nije zabilježeno</string>
+    <string name="plan_chart_description">Linijski grafikon popušenih cigareta po danima u odnosu na dnevno ograničenje.</string>
+
+    <!-- Home: Plan tab -->
+    <string name="plan_quit_day">Dan prestanka</string>
+    <string name="plan_started">Početak</string>
+    <string name="plan_pace">Tempo</string>
+    <string name="plan_smoke_free_day">Bez cigareta od</string>
+    <string name="plan_used_to_smoke">Prije</string>
+    <plurals name="plan_per_day">
+        <item quantity="one">%d dnevno</item>
+        <item quantity="few">%d dnevno</item>
+        <item quantity="other">%d dnevno</item>
+    </plurals>
+    <string name="plan_awake">Budno vrijeme</string>
+    <string name="plan_awake_range">%1$s – %2$s</string>
+    <string name="plan_pack_size">Cigareta u kutiji</string>
+    <string name="home_change_plan">Promijeni plan</string>
+
+    <!-- Home: Account tab -->
+    <string name="account_no_account_title">Aplikaciju koristiš bez računa</string>
+    <string name="account_signed_in_as">Račun: %1$s</string>
+    <string name="account_signed_in">Prijava je aktivna</string>
+    <string name="account_sync_coming">Mrežna sigurnosna kopija tvog napretka stiže uskoro.</string>
+    <string name="account_sign_out">Odjavi se</string>
+
+    <!-- Logging a cigarette (app and widget) and the timer -->
+    <string name="log_action">Pušim jednu</string>
+    <string name="log_confirm_title">Pališ jednu sada?</string>
+    <string name="log_confirm_allowed">Bit će to %1$d. od današnjih %2$d.</string>
+    <string name="log_confirm_early">Sljedeća je planirana za %1$s. Ako je zapališ sada, samo ćeš dulje čekati na onu iza nje.</string>
+    <plurals name="log_confirm_over_limit">
+        <item quantity="one">To prelazi današnje ograničenje od %d. Svaka cigareta preko ograničenja smanjuje sutrašnje za 1.</item>
+        <item quantity="few">To prelazi današnje ograničenje od %d. Svaka cigareta preko ograničenja smanjuje sutrašnje za 1.</item>
+        <item quantity="other">To prelazi današnje ograničenje od %d. Svaka cigareta preko ograničenja smanjuje sutrašnje za 1.</item>
+    </plurals>
+    <string name="log_confirm_yes">Da, sigurno</string>
+    <string name="log_done">Zabilježeno · danas %1$d od %2$d</string>
+    <string name="pace_allowed">Sada možeš zapaliti jednu</string>
+    <string name="pace_done">To je sve za danas</string>
+
+    <!-- Widget -->
+    <string name="widget_name">Cigarete danas</string>
+    <string name="widget_description">Smanjivanje: današnji broj, odbrojavanje i gumb s cigaretom. Bez cigareta: dani, nepotrošen novac i gumb za želju.</string>
+    <string name="widget_button_name">Gumb s cigaretom</string>
+    <string name="widget_button_description">Smanjivanje: gumb s cigaretom i smiješ li sada zapaliti. Bez cigareta: dani i gumb za želju.</string>
+    <string name="widget_log_name">Današnje cigarete</string>
+    <string name="widget_log_description">Smanjivanje: današnji broj, odbrojavanje, gumb i kada je popušena koja. Bez cigareta: dani, nepotrošen novac i sljedeća zdravstvena prednost.</string>
+    <string name="widget_next_label">Sljedeća u</string>
+    <string name="widget_allowed_short">Sad može</string>
+    <string name="widget_done_short">Gotovo za danas</string>
+    <string name="widget_log_title">Danas</string>
+    <string name="widget_log_empty">Danas još nijedna.</string>
+    <string name="widget_entry_on_time">na vrijeme</string>
+    <string name="widget_entry_early">ranije</string>
+    <string name="widget_entry_over">preko ograničenja</string>
+    <string name="widget_of_limit">/ %1$d</string>
+    <string name="widget_next_at">Sljedeća u %1$s</string>
+    <string name="widget_over_limit">Preko današnjeg ograničenja</string>
+    <string name="widget_no_plan">Otvori aplikaciju i postavi plan.</string>
+    <string name="widget_smoke_free_title">Bez cigareta</string>
+
+    <!-- Durations and milestones -->
+    <string name="duration_days_hours_minutes">%1$d d %2$d h %3$d min</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_minutes">%1$d min</string>
+    <plurals name="milestone_days">
+        <item quantity="one">%d dan</item>
+        <item quantity="few">%d dana</item>
+        <item quantity="other">%d dana</item>
+    </plurals>
+    <plurals name="milestone_weeks">
+        <item quantity="one">%d tjedan</item>
+        <item quantity="few">%d tjedna</item>
+        <item quantity="other">%d tjedana</item>
+    </plurals>
+    <plurals name="milestone_months">
+        <item quantity="one">%d mjesec</item>
+        <item quantity="few">%d mjeseca</item>
+        <item quantity="other">%d mjeseci</item>
+    </plurals>
+    <plurals name="milestone_years">
+        <item quantity="one">%d godina</item>
+        <item quantity="few">%d godine</item>
+        <item quantity="other">%d godina</item>
+    </plurals>
+
+    <!-- Welcome (first entry) -->
+    <string name="welcome_tagline">Tvoj plan za prestanak pušenja, dan po dan.</string>
+    <string name="welcome_create_account">Izradi račun</string>
+    <string name="welcome_sign_in">Prijavi se</string>
+    <string name="welcome_skip">Nastavi bez računa</string>
+    <string name="welcome_account_note">Račun sprema kopiju tvog napretka na mreži. Možeš ga izraditi i kasnije.</string>
+    <string name="divider_or">ILI</string>
+    <string name="action_continue_with_google">Nastavi putem Googlea</string>
+    <string name="google_coming_soon">Prijava putem Googlea stiže uskoro</string>
+
+    <!-- Setup: currency and custom pace -->
+    <string name="setup_label_currency">Valuta</string>
+    <string name="setup_error_currency">Odaberi valutu cijene</string>
+    <string name="setup_pace_custom_title">Prilagođeno</string>
+    <string name="setup_pace_custom_description">Odaberi svoj broj tjedana</string>
+    <string name="setup_pace_fewer_weeks">Tjedan manje</string>
+    <string name="setup_pace_more_weeks">Tjedan više</string>
+    <!-- Triggers -->
+    <string name="trigger_coffee">Kava</string>
+    <string name="trigger_meal">Nakon jela</string>
+    <string name="trigger_stress">Stres</string>
+    <string name="trigger_break">Pauza na poslu</string>
+    <string name="trigger_social">U društvu</string>
+    <string name="trigger_alcohol">Uz piće</string>
+    <string name="trigger_boredom">Dosada</string>
+    <string name="trigger_driving">Vožnja</string>
+    <string name="trigger_other">Nešto drugo</string>
+    <string name="trigger_question_smoke">Uz što? (neobavezno)</string>
+    <string name="trigger_question_craving">Što je potaknulo želju? (neobavezno)</string>
+
+    <!-- Resisted cravings -->
+    <string name="craving_action">Htjelo mi se, ali nisam</string>
+    <string name="craving_title">Želja za cigaretom odbijena</string>
+    <string name="craving_body">Želja prođe, obično za nekoliko minuta. Ova je prošla.</string>
+    <string name="craving_save">Spremi</string>
+    <plurals name="craving_today">
+        <item quantity="one">Danas %d odbijena želja</item>
+        <item quantity="few">Danas %d odbijene želje</item>
+        <item quantity="other">Danas %d odbijenih želja</item>
+    </plurals>
+    <plurals name="craving_done">
+        <item quantity="one">Zabilježeno · danas odbijeno: %d</item>
+        <item quantity="few">Zabilježeno · danas odbijeno: %d</item>
+        <item quantity="other">Zabilježeno · danas odbijeno: %d</item>
+    </plurals>
+
+    <!-- Streaks -->
+    <plurals name="streak_within_limit_short">
+        <item quantity="one">%d dan zaredom unutar ograničenja</item>
+        <item quantity="few">%d dana zaredom unutar ograničenja</item>
+        <item quantity="other">%d dana zaredom unutar ograničenja</item>
+    </plurals>
+    <string name="streaks_title">Nizovi</string>
+    <plurals name="streak_days">
+        <item quantity="one">%d dan</item>
+        <item quantity="few">%d dana</item>
+        <item quantity="other">%d dana</item>
+    </plurals>
+    <string name="streak_current">Unutar ograničenja, zaredom</string>
+    <string name="streak_current_smoke_free">Bez cigareta</string>
+    <string name="streak_best">Najdulji niz</string>
+    <string name="streak_longest_gap">Najdulje bez cigarete</string>
+    <string name="streak_explain">Niz broji završene dane unutar dnevnog ograničenja. Ako danas prijeđeš ograničenje, kreće ispočetka.</string>
+
+    <!-- Savings goal -->
+    <string name="goal_set">Štedi za nešto</string>
+    <string name="goal_set_next">Štedi za nešto drugo</string>
+    <string name="goal_label">Štediš za</string>
+    <string name="goal_edit">Uredi cilj</string>
+    <string name="goal_progress">%1$s od %2$s</string>
+    <string name="goal_reached">Ušteđeno je dovoljno. Počasti se.</string>
+    <string name="goal_complete">Kupljeno</string>
+    <string name="goal_explain">Novac koji ne potrošiš na cigarete ide za to. Kad to kupiš, cijena se oduzima, a sljedeći cilj kreće od ostatka.</string>
+    <string name="goal_name">Što je to?</string>
+    <string name="goal_name_hint">npr. Nove slušalice</string>
+    <string name="goal_amount">Koliko košta?</string>
+    <string name="goal_save">Spremi</string>
+    <string name="goal_remove">Ukloni</string>
+
+    <!-- Weekly recap -->
+    <string name="recap_title">Prošli tjedan</string>
+    <string name="recap_none">Tvoj prvi tjedni pregled pojavit će se ovdje nakon prvog punog tjedna, u ponedjeljak.</string>
+    <string name="recap_range">%1$s – %2$s</string>
+    <string name="recap_average">Prosjek dnevno</string>
+    <string name="recap_resisted">Odbijene želje</string>
+    <string name="recap_not_spent">Nije potrošeno na pušenje</string>
+    <string name="recap_plan_money">U odnosu na plan</string>
+    <string name="recap_spent">Potrošeno</string>
+    <string name="recap_best_day">Najbolji dan</string>
+    <plurals name="recap_best_day_value">
+        <item quantity="one">%1$s · %2$d cigareta</item>
+        <item quantity="few">%1$s · %2$d cigarete</item>
+        <item quantity="other">%1$s · %2$d cigareta</item>
+    </plurals>
+    <string name="recap_top_trigger">Najčešće pušiš uz</string>
+    <string name="recap_trend_down">%1$s manje nego tjedan prije</string>
+    <string name="recap_trend_up">%1$s više nego tjedan prije</string>
+    <string name="recap_trend_same">Isto kao tjedan prije</string>
+
+    <!-- Triggers card -->
+    <string name="triggers_title">Okidači</string>
+    <plurals name="triggers_range">
+        <item quantity="one">Zadnji %d dan</item>
+        <item quantity="few">Zadnja %d dana</item>
+        <item quantity="other">Zadnjih %d dana</item>
+    </plurals>
+    <string name="triggers_empty">Kad zapališ ili odoliš, odaberi uz što je to bilo. Ovdje će se pojaviti tvoji najčešći okidači i kada se javljaju.</string>
+    <string name="triggers_smoked">Popušeno</string>
+    <string name="triggers_resisted">Odbijeno</string>
+    <string name="triggers_counts">%1$d · %2$d</string>
+    <string name="triggers_row_description">%1$s: popušeno %2$d, odbijeno %3$d</string>
+    <string name="triggers_usually">Obično oko %1$s</string>
+    <plurals name="triggers_untagged">
+        <item quantity="one">Još %d bez odabranog okidača.</item>
+        <item quantity="few">Još %d bez odabranog okidača.</item>
+        <item quantity="other">Još %d bez odabranog okidača.</item>
+    </plurals>
+
+    <!-- Pace -->
+    <string name="pace_slow_title">Blaži tempo?</string>
+    <plurals name="pace_slow_body">
+        <item quantity="one">Ograničenje je prijeđeno u %1$d od zadnjeg %2$d dana. To je često, a sporije smanjivanje obično bolje uspijeva. Tjedan više do dana bez cigareta mijenja ograničenja od danas; prošli dani ostaju kakvi su bili.</item>
+        <item quantity="few">Ograničenje je prijeđeno u %1$d od zadnjih %2$d dana. To je često, a sporije smanjivanje obično bolje uspijeva. Tjedan više do dana bez cigareta mijenja ograničenja od danas; prošli dani ostaju kakvi su bili.</item>
+        <item quantity="other">Ograničenje je prijeđeno u %1$d od zadnjih %2$d dana. To je često, a sporije smanjivanje obično bolje uspijeva. Tjedan više do dana bez cigareta mijenja ograničenja od danas; prošli dani ostaju kakvi su bili.</item>
+    </plurals>
+    <string name="pace_slow_action">Dodaj tjedan</string>
+    <string name="pace_fast_title">Brži tempo?</string>
+    <string name="pace_fast_body">Prošli tjedan svaki je dan bio dobro ispod ograničenja. Ako ti se čini pravim, do dana bez cigareta možeš stići tjedan ranije. Prošli dani ostaju kakvi su bili.</string>
+    <string name="pace_fast_action">Tjedan ranije</string>
+    <string name="pace_not_now">Ne sada</string>
+    <string name="pace_card_title">Tempo</string>
+    <string name="pace_card_body">Pomakni dan bez cigareta za tjedan. Ograničenja se mijenjaju od danas; prošli dani ostaju kakvi su bili.</string>
+    <string name="pace_add_week">Tjedan više</string>
+    <string name="pace_remove_week">Tjedan manje</string>
+    <string name="pace_confirm_body">Dan bez cigareta postaje %1$s. Za tjedan dana ograničenje će biti %2$d dnevno.</string>
+    <string name="pace_confirm">Promijeni tempo</string>
+
+    <!-- More tab -->
+    <string name="more_notifications">Obavijesti</string>
+    <string name="more_notify_milestones">Prekretnice</string>
+    <string name="more_notify_milestones_body">Dostignute zdravstvene prednosti, nepotrošen novac, nizovi i odbijene želje.</string>
+    <string name="more_notify_recap">Tjedni pregled</string>
+    <string name="more_notify_recap_body">U ponedjeljak ujutro, kako je prošao prošli tjedan.</string>
+    <string name="more_notify_never">Aplikacija te nikad ne podsjeća da smiješ zapaliti.</string>
+    <string name="more_notify_allow">Dopusti obavijesti</string>
+    <string name="backup_title">Tvoji podaci</string>
+    <string name="backup_body">Sve ostaje na ovom telefonu. Spremi datoteku sigurnosne kopije da ih sačuvaš ili preneseš na novi telefon.</string>
+    <string name="backup_export">Spremi kopiju</string>
+    <string name="backup_import">Vrati</string>
+    <string name="backup_import_title">Vratiti iz sigurnosne kopije?</string>
+    <string name="backup_import_body">Tvoj plan, sve cigarete i želje, cilj štednje i postavke na ovom telefonu zamijenit će oni iz sigurnosne kopije.</string>
+    <string name="backup_import_choose">Odaberi datoteku</string>
+    <string name="backup_exported">Sigurnosna kopija spremljena.</string>
+    <string name="backup_export_failed">Spremanje sigurnosne kopije nije uspjelo.</string>
+    <string name="backup_imported">Sigurnosna kopija vraćena.</string>
+    <string name="backup_invalid">Ta datoteka nije sigurnosna kopija aplikacije QuitSmoking. Ništa nije promijenjeno.</string>
+    <string name="backup_import_failed">Datoteku nije moguće pročitati. Ništa nije promijenjeno.</string>
+    <string name="more_language">Jezik</string>
+    <string name="more_language_body">Aplikacija prati jezik telefona. Samo za ovu aplikaciju možeš odabrati drugi.</string>
+    <string name="more_language_action">Odaberi jezik</string>
+
+    <!-- Notifications -->
+    <string name="notify_channel_milestones">Prekretnice</string>
+    <string name="notify_channel_milestones_description">Zdravstvene prednosti, nepotrošen novac, nizovi i odbijene želje.</string>
+    <string name="notify_channel_recap">Tjedni pregled</string>
+    <string name="notify_channel_recap_description">Kako je prošao prošli tjedan, ponedjeljkom ujutro.</string>
+    <string name="notify_health_title">%1$s bez cigareta</string>
+    <string name="notify_money_title">%1$s nije potrošeno na cigarete</string>
+    <plurals name="notify_money_body">
+        <item quantity="one">U odnosu na pušenje od %d dnevno. Taj je novac tvoj.</item>
+        <item quantity="few">U odnosu na pušenje od %d dnevno. Taj je novac tvoj.</item>
+        <item quantity="other">U odnosu na pušenje od %d dnevno. Taj je novac tvoj.</item>
+    </plurals>
+    <plurals name="notify_streak_title">
+        <item quantity="one">%d dan zaredom unutar ograničenja</item>
+        <item quantity="few">%d dana zaredom unutar ograničenja</item>
+        <item quantity="other">%d dana zaredom unutar ograničenja</item>
+    </plurals>
+    <plurals name="notify_smoke_free_days_title">
+        <item quantity="one">%d dan bez cigareta</item>
+        <item quantity="few">%d dana bez cigareta</item>
+        <item quantity="other">%d dana bez cigareta</item>
+    </plurals>
+    <string name="notify_streak_body">Svaki od njih se računa.</string>
+    <plurals name="notify_resisted_title">
+        <item quantity="one">%d odbijena želja za cigaretom</item>
+        <item quantity="few">%d odbijene želje za cigaretom</item>
+        <item quantity="other">%d odbijenih želja za cigaretom</item>
+    </plurals>
+    <string name="notify_resisted_body">Svaka sljedeću čini malo lakšom.</string>
+    <string name="notify_recap_title">Tvoj tjedan</string>
+    <plurals name="notify_recap_cutting_down">
+        <item quantity="one">U prosjeku %1$s dnevno, unutar ograničenja %2$d od %3$d dana.</item>
+        <item quantity="few">U prosjeku %1$s dnevno, unutar ograničenja %2$d od %3$d dana.</item>
+        <item quantity="other">U prosjeku %1$s dnevno, unutar ograničenja %2$d od %3$d dana.</item>
+    </plurals>
+    <string name="notify_recap_money">%1$s nije potrošeno na pušenje.</string>
+    <plurals name="notify_recap_resisted">
+        <item quantity="one">%d odbijena želja.</item>
+        <item quantity="few">%d odbijene želje.</item>
+        <item quantity="other">%d odbijenih želja.</item>
+    </plurals>
+
+    <!-- Staying smoke-free -->
+    <string name="nav_journey">Put</string>
+    <plurals name="clean_days">
+        <item quantity="one">%d dan</item>
+        <item quantity="few">%d dana</item>
+        <item quantity="other">%d dana</item>
+    </plurals>
+    <plurals name="clean_hours">
+        <item quantity="one">%d sat</item>
+        <item quantity="few">%d sata</item>
+        <item quantity="other">%d sati</item>
+    </plurals>
+    <string name="clean_since">Od %1$s</string>
+    <plurals name="clean_slips">
+        <item quantity="one">%d posrtaj</item>
+        <item quantity="few">%d posrtaja</item>
+        <item quantity="other">%d posrtaja</item>
+    </plurals>
+    <string name="clean_since_last">%1$s od zadnje cigarete</string>
+    <string name="slip_action">Pala je jedna</string>
+    <string name="slip_title">Jedna je pala?</string>
+    <string name="slip_body">To se dogodi većini ljudi koji prestanu. Iskreno je zabilježeno, a tvoje vrijeme od prestanka ostaje. Posrtaj postaje ponovno pušenje tek ako za njim dođe sljedeća, zato neka ova bude zadnja.</string>
+    <string name="at_risk_title">Posrtaja je sve više</string>
+    <string name="at_risk_body">Pušeno je u %1$d od zadnjih 7 dana. Tako se navika potiho vraća. Pogledaj što ih je potaknulo i isplaniraj kako to zaobići, od danas.</string>
+    <string name="at_risk_action">Pogledaj okidače</string>
+    <string name="again_title">Opet pušiš?</string>
+    <plurals name="again_body">
+        <item quantity="one">Već %1$d dan pušiš svaki dan. To nije kraj: većini ljudi koji su zauvijek prestali trebalo je nekoliko pokušaja. Kreni ispočetka s novim danom prestanka ili najprije smanjuj.</item>
+        <item quantity="few">Već %1$d dana pušiš svaki dan. To nije kraj: većini ljudi koji su zauvijek prestali trebalo je nekoliko pokušaja. Kreni ispočetka s novim danom prestanka ili najprije smanjuj.</item>
+        <item quantity="other">Već %1$d dana pušiš svaki dan. To nije kraj: većini ljudi koji su zauvijek prestali trebalo je nekoliko pokušaja. Kreni ispočetka s novim danom prestanka ili najprije smanjuj.</item>
+    </plurals>
+    <string name="again_new_quit_day">Novi dan prestanka: danas</string>
+    <string name="again_cut_down">Najprije smanjuj</string>
+    <string name="again_confirm_title">Krenuti ispočetka danas?</string>
+    <string name="again_confirm_body">Vrijeme bez cigareta počinje se brojati sada. Tvoje navike i cijena kutije ostaju kakve jesu.</string>
+    <string name="again_confirm_yes">Kreni ispočetka</string>
+    <string name="health_slip_note">Prvi sati kreću ispočetka nakon svake cigarete; dugoročne prednosti računaju se od dana prestanka.</string>
+
+    <!-- Wait it out -->
+    <plurals name="wait_offer">
+        <item quantity="one">Još je jaka? Pričekaj %1$d minutu prije nego odlučiš. Želja obično dotad izblijedi.</item>
+        <item quantity="few">Još je jaka? Pričekaj %1$d minute prije nego odlučiš. Želja obično dotad izblijedi.</item>
+        <item quantity="other">Još je jaka? Pričekaj %1$d minuta prije nego odlučiš. Želja obično dotad izblijedi.</item>
+    </plurals>
+    <plurals name="wait_action">
+        <item quantity="one">Pričekaj %1$d minutu</item>
+        <item quantity="few">Pričekaj %1$d minute</item>
+        <item quantity="other">Pričekaj %1$d minuta</item>
+    </plurals>
+    <plurals name="wait_started">
+        <item quantity="one">Čekanje: %1$d minuta. Dobit ćeš podsjetnik da provjeriš kako si.</item>
+        <item quantity="few">Čekanje: %1$d minute. Dobit ćeš podsjetnik da provjeriš kako si.</item>
+        <item quantity="other">Čekanje: %1$d minuta. Dobit ćeš podsjetnik da provjeriš kako si.</item>
+    </plurals>
+    <string name="wait_title">Čekaš da prođe</string>
+    <string name="wait_body">Zaokupi se nakratko nečim drugim: čaša vode, kratka šetnja, poruka nekome.</string>
+    <plurals name="wait_done_title">
+        <item quantity="one">%1$d minuta. Je li prošla?</item>
+        <item quantity="few">%1$d minute. Je li prošla?</item>
+        <item quantity="other">%1$d minuta. Je li prošla?</item>
+    </plurals>
+    <string name="wait_done_body">Ako je želja nestala, računa se kao odbijena.</string>
+    <string name="wait_passed">Prošla je</string>
+    <string name="wait_stop">Prekini čekanje</string>
+    <string name="wait_not_passed">Baš i nije</string>
+
+    <!-- Nicotine replacement -->
+    <string name="nrt_title">Nikotinska zamjena</string>
+    <string name="nrt_none_today">Danas ništa</string>
+    <string name="nrt_count">%1$s ×%2$d</string>
+    <string name="nrt_action">Zabilježi</string>
+    <string name="nrt_dialog_title">Koja vrsta?</string>
+    <string name="nrt_save">Spremi</string>
+    <string name="nrt_patch">Flaster</string>
+    <string name="nrt_gum">Žvakaća guma</string>
+    <string name="nrt_lozenge">Pastila</string>
+    <string name="nrt_inhaler">Inhalator</string>
+    <string name="nrt_spray">Sprej</string>
+    <plurals name="nrt_stats_caption">
+        <item quantity="one">Po tjednu, zadnji %1$d tjedan</item>
+        <item quantity="few">Po tjednu, zadnja %1$d tjedna</item>
+        <item quantity="other">Po tjednu, zadnjih %1$d tjedana</item>
+    </plurals>
+    <string name="nrt_stats_empty">Još ništa nije zabilježeno.</string>
+    <string name="more_tracking">Praćenje</string>
+    <string name="more_nrt">Nikotinska zamjena</string>
+    <string name="more_nrt_body">Bilježi flastere, žvakaće gume i slično pa prati koristiš li ih s vremenom manje.</string>
+
+    <!-- Pack price -->
+    <string name="price_action">Cijena kutije %1$s · promijeni</string>
+    <string name="price_dialog_title">Nova cijena kutije</string>
+    <string name="price_dialog_body">Vrijedi od danas. Već zabilježene cigarete zadržavaju cijenu koju su imale.</string>
+    <string name="price_save">Spremi</string>
+
+    <!-- Calendar -->
+    <string name="calendar_title">Dan po dan</string>
+    <string name="calendar_hint">Dodirni dan da ga vidiš.</string>
+    <string name="calendar_show_all">Prikaži sve mjesece</string>
+    <string name="calendar_show_less">Prikaži manje</string>
+    <string name="calendar_legend_smoke_free">Bez cigareta</string>
+    <string name="calendar_legend_within">Unutar ograničenja</string>
+    <string name="calendar_legend_over">Preko ograničenja</string>
+    <string name="calendar_legend_slip">Posrtaj</string>
+    <string name="calendar_day_smoke_free">%1$s: bez cigareta</string>
+    <plurals name="calendar_day_slip">
+        <item quantity="one">%1$s: %2$d cigareta (posrtaj)</item>
+        <item quantity="few">%1$s: %2$d cigarete (posrtaj)</item>
+        <item quantity="other">%1$s: %2$d cigareta (posrtaj)</item>
+    </plurals>
+    <string name="calendar_day_within">%1$s: %2$d od %3$d</string>
+    <string name="calendar_day_over">%1$s: %2$d od %3$d, preko ograničenja</string>
+    <string name="calendar_so_far">%1$s (zasad)</string>
+
+    <!-- Journey -->
+    <string name="journey_details">Pojedinosti</string>
+    <string name="journey_title">Od prestanka</string>
+    <string name="journey_days">Dani</string>
+    <string name="journey_not_smoked">Nepopušene cigarete</string>
+    <string name="journey_resisted">Odbijene želje</string>
+    <string name="journey_slips">Posrtaji</string>
+    <string name="journey_no_slips">Nijedan</string>
+    <plurals name="journey_slip_days">
+        <item quantity="one">u %d danu</item>
+        <item quantity="few">u %d dana</item>
+        <item quantity="other">u %d dana</item>
+    </plurals>
+    <string name="recap_smoke_free_days">Dani bez cigareta</string>
+    <string name="recap_slips">Posrtaji</string>
+    <string name="recap_top_craving">Želja se najčešće javljala uz</string>
+
+    <!-- Notifications and widgets, smoke-free -->
+    <string name="notify_channel_craving">Čekanje da želja prođe</string>
+    <string name="notify_channel_craving_description">Kad istekne započeto čekanje od 10 minuta.</string>
+    <plurals name="notify_wait_title">
+        <item quantity="one">Prošla je %1$d minuta</item>
+        <item quantity="few">Prošle su %1$d minute</item>
+        <item quantity="other">Prošlo je %1$d minuta</item>
+    </plurals>
+    <string name="notify_wait_body">Je li želja prošla? Dodirni da zabilježiš.</string>
+    <plurals name="notify_recap_smoke_free">
+        <item quantity="one">%1$d od %2$d dana bez cigareta.</item>
+        <item quantity="few">%1$d od %2$d dana bez cigareta.</item>
+        <item quantity="other">%1$d od %2$d dana bez cigareta.</item>
+    </plurals>
+    <string name="widget_not_spent">%1$s nije potrošeno</string>
+    <plurals name="widget_resisted_total">
+        <item quantity="one">%d odbijena želja</item>
+        <item quantity="few">%d odbijene želje</item>
+        <item quantity="other">%d odbijenih želja</item>
+    </plurals>
+    <string name="widget_slips_week">Pušeno u %1$d od zadnjih 7 dana</string>
+    <string name="widget_next_benefit">Sljedeće · %1$s:</string>
+
+    <!-- Današnje cigarete u odnosu na odbrojavanje i godišnji pregled. -->
+    <string name="cigarettes_today_title">Današnje cigarete</string>
+    <string name="cigarettes_on_time">%1$d na vrijeme</string>
+    <string name="cigarettes_early">%1$d ranije</string>
+    <string name="cigarettes_over">%1$d preko ograničenja</string>
+    <string name="cigarettes_slip">posrtaj</string>
+    <string name="cigarettes_chip_description">%1$s, %2$s</string>
+    <string name="year_title">Tvoja %1$s.</string>
+    <string name="year_title_so_far">%1$s. dosad</string>
+    <string name="year_smoked">Popušeno</string>
+    <string name="year_not_smoked">Nepopušeno</string>
+    <string name="year_timer">U odnosu na odbrojavanje</string>
+    <string name="year_best_month">Najbolji mjesec</string>
+    <string name="year_best_month_value">%1$s · %2$s dnevno</string>
+    <string name="year_by_month_average">Po mjesecima · prosjek dnevno</string>
+    <string name="year_by_month_smoke_free">Po mjesecima · dani bez cigareta</string>
+    <string name="year_month_hint">Dodirni mjesec za pojedinosti.</string>
+    <string name="year_month_average">%1$s: %2$s dnevno</string>
+    <plurals name="year_month_smoke_free">
+        <item quantity="one">%1$s: %2$d od %3$d dana bez cigareta</item>
+        <item quantity="few">%1$s: %2$d od %3$d dana bez cigareta</item>
+        <item quantity="other">%1$s: %2$d od %3$d dana bez cigareta</item>
+    </plurals>
+    <string name="year_chart_description">Stupčasti grafikon godine po mjesecima.</string>
+
+    <!-- Pušenje jedne za drugom: cigareta najviše 15 minuta nakon prethodne. -->
+    <string name="chain_title">Pušenje jedne za drugom</string>
+    <plurals name="chain_caption">
+        <item quantity="one">Cigarete najviše %1$d minutu nakon prethodne, zadnjih 30 dana</item>
+        <item quantity="few">Cigarete najviše %1$d minute nakon prethodne, zadnjih 30 dana</item>
+        <item quantity="other">Cigarete najviše %1$d minuta nakon prethodne, zadnjih 30 dana</item>
+    </plurals>
+    <string name="chain_none">Nijednom u zadnjih 30 dana.</string>
+    <string name="chain_times">Puta</string>
+    <string name="chain_cigarettes">Cigareta u njima</string>
+    <string name="chain_longest">Najviše zaredom</string>
+    <string name="chain_share">Udio u svim cigaretama</string>
+    <string name="chain_peak">Obično počne oko</string>
+    <string name="chain_trend">U odnosu na 30 dana prije</string>
+    <string name="chain_trend_down">Rjeđe</string>
+    <string name="chain_trend_up">Češće</string>
+    <string name="chain_trend_same">Jednako</string>
+    <plurals name="chain_count">
+        <item quantity="one">%d put</item>
+        <item quantity="few">%d puta</item>
+        <item quantity="other">%d puta</item>
+    </plurals>
+    <plurals name="chain_cigarette_count">
+        <item quantity="one">%d cigareta</item>
+        <item quantity="few">%d cigarete</item>
+        <item quantity="other">%d cigareta</item>
+    </plurals>
+    <plurals name="cigarettes_chains">
+        <item quantity="one">%d put zaredom</item>
+        <item quantity="few">%d puta zaredom</item>
+        <item quantity="other">%d puta zaredom</item>
+    </plurals>
+    <string name="cigarettes_chained_word">zaredom</string>
+    <string name="cigarettes_chip_description_chained">%1$s, %2$s, %3$s</string>
+</resources>
