@@ -2,17 +2,24 @@ package hr.senea.quitsmoking.ui
 
 import android.graphics.Bitmap
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import hr.senea.quitsmoking.R
 import hr.senea.quitsmoking.data.goal.GoalState
@@ -23,6 +30,7 @@ import hr.senea.quitsmoking.data.log.NrtType
 import hr.senea.quitsmoking.data.log.SmokeEntry
 import hr.senea.quitsmoking.data.log.SmokeLog
 import hr.senea.quitsmoking.data.log.Trigger
+import hr.senea.quitsmoking.data.plan.Pace
 import hr.senea.quitsmoking.data.plan.PlanStats
 import hr.senea.quitsmoking.data.plan.QuitMethod
 import hr.senea.quitsmoking.data.plan.QuitPlan
@@ -33,8 +41,12 @@ import hr.senea.quitsmoking.ui.home.PlanTab
 import hr.senea.quitsmoking.ui.home.StatsTab
 import hr.senea.quitsmoking.ui.home.TodayActions
 import hr.senea.quitsmoking.ui.home.TodayTab
+import hr.senea.quitsmoking.ui.log.CigaretteBurn
+import hr.senea.quitsmoking.ui.log.burntFraction
+import hr.senea.quitsmoking.ui.theme.PaceTone
 import hr.senea.quitsmoking.ui.theme.QuitSmokingTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -147,6 +159,145 @@ class ScreensTest {
         compose.onNodeWithText(text(R.string.slip_title)).assertExists()
         compose.onNodeWithText(text(R.string.log_confirm_yes)).performClick()
         assertEquals(1, smoked)
+    }
+
+    @Test
+    fun today_smokingOne_burnsACigaretteThenCloses() {
+        show { TodayTab(gradual, now, cuttingDownLog(), emptyList(), GoalState(null, 0.0, 0), Settings(), actions) }
+        compose.onNodeWithContentDescription(text(R.string.log_action)).performClick()
+        compose.waitForIdle()
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithText(text(R.string.log_confirm_yes)).performClick()
+        compose.mainClock.advanceTimeBy(500)
+        // Recorded right away, not when the animation ends.
+        assertEquals(1, smoked)
+        compose.onNodeWithTag("cigarette_burn").assertExists()
+        compose.mainClock.advanceTimeBy(5_000)
+        compose.onNodeWithTag("cigarette_burn").assertDoesNotExist()
+        assertEquals(1, smoked)
+    }
+
+    @Test
+    fun cigaretteBurn_onlyEverGetsShorter() {
+        val steps = (0..100).map { burntFraction(it / 100f) }
+        assertEquals(0f, steps.first(), 0.001f)
+        assertEquals(1f, steps.last(), 0.001f)
+        assertTrue(steps.zipWithNext().all { (a, b) -> b >= a })
+    }
+
+    @Test
+    fun cigaretteBurn_frames() {
+        show {
+            Column {
+                listOf(0.3f, 0.6f, 0.66f, 0.72f, 0.77f, 0.84f, 1f).forEach { p ->
+                    CigaretteBurn(progress = { p }, modifier = Modifier.fillMaxWidth().height(190.dp))
+                }
+            }
+        }
+        snap("cigarette_burn_frames")
+    }
+
+    @Test
+    fun cigaretteBurn_framesInLight() {
+        compose.setContent {
+            QuitSmokingTheme(darkTheme = false) {
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    Column {
+                        listOf(0.3f, 0.66f, 0.77f, 1f).forEach { p ->
+                            CigaretteBurn(progress = { p }, modifier = Modifier.fillMaxWidth().height(190.dp))
+                        }
+                    }
+                }
+            }
+        }
+        snap("cigarette_burn_frames_light")
+    }
+
+    @Test
+    fun today_cuttingDown_inLight() {
+        compose.setContent {
+            QuitSmokingTheme(darkTheme = false) {
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    TodayTab(gradual, now, cuttingDownLog(), emptyList(), GoalState(null, 0.0, 0), Settings(), actions)
+                }
+            }
+        }
+        snap("today_cutting_down_light")
+    }
+
+    @Test
+    fun today_triggersMostUsedFirst() {
+        val entries = mapOf(today.toEpochDay() to List(3) { SmokeEntry(at(today, 8 + it), 0.3, "EUR", Trigger.DRIVING) })
+        show { TodayTab(gradual, now, SmokeLog(entries, entries.mapValues { it.value.size }), emptyList(), GoalState(null, 0.0, 0), Settings(), actions) }
+        compose.onNodeWithContentDescription(text(R.string.log_action)).performClick()
+        fun place(id: Int) = compose.onNodeWithText(text(id)).fetchSemanticsNode().positionInRoot
+        val driving = place(R.string.trigger_driving)
+        val coffee = place(R.string.trigger_coffee)
+        assertTrue(driving.y < coffee.y || (driving.y == coffee.y && driving.x < coffee.x))
+    }
+
+    // The box's color: allowed now, not yet, all used up, and over.
+    @Test
+    fun paceTone_followsTheTimerAndLimit() {
+        assertEquals(PaceTone.ALLOWED, PaceTone.of(Pace.Allowed, over = false))
+        assertEquals(PaceTone.NOT_YET, PaceTone.of(Pace.NextAt(1L), over = false))
+        assertEquals(PaceTone.NOT_YET, PaceTone.of(Pace.LimitReached, over = false))
+        assertEquals(PaceTone.OVER, PaceTone.of(Pace.LimitReached, over = true))
+    }
+
+    // Text on every box is readable (WCAG AA) in light and dark.
+    @Test
+    fun paceTone_textIsReadable() {
+        for (tone in PaceTone.entries) for (dark in listOf(false, true)) {
+            val a = tone.box(dark).luminance()
+            val b = tone.content(dark).luminance()
+            assertTrue("$tone dark=$dark", (maxOf(a, b) + 0.05f) / (minOf(a, b) + 0.05f) >= 4.5f)
+        }
+    }
+
+    private fun showToday(smoked: Int, at: Long, dark: Boolean = true) {
+        val entries = mapOf(today.toEpochDay() to List(smoked) { SmokeEntry(at(today, 7) + it * 60_000L, 0.3, "EUR") })
+        val log = SmokeLog(entries, entries.mapValues { it.value.size })
+        compose.setContent {
+            QuitSmokingTheme(darkTheme = dark) {
+                Surface(color = MaterialTheme.colorScheme.background) {
+                    TodayTab(gradual, at, log, emptyList(), GoalState(null, 0.0, 0), Settings(), actions)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun today_boxAllowed() {
+        showToday(smoked = 0, at = at(today, 12))
+        compose.onNodeWithText(text(R.string.pace_allowed)).assertExists()
+        snap("box_allowed")
+    }
+
+    @Test
+    fun today_boxOverLimit() {
+        showToday(smoked = 20, at = at(today, 12))
+        compose.onNodeWithText(text(R.string.today_over_limit)).assertExists()
+        snap("box_over")
+    }
+
+    @Test
+    fun today_boxOverLimit_inLight() {
+        showToday(smoked = 20, at = at(today, 12), dark = false)
+        snap("box_over_light")
+    }
+
+    // One left: its slot is late in the evening. (The timer itself runs on the real clock.)
+    @Test
+    fun today_boxNotYet() {
+        showToday(smoked = 11, at = at(today, 12))
+        snap("box_not_yet")
+    }
+
+    @Test
+    fun today_boxNotYet_inLight() {
+        showToday(smoked = 11, at = at(today, 12), dark = false)
+        snap("box_not_yet_light")
     }
 
     @Test

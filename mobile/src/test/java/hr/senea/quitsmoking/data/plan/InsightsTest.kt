@@ -35,6 +35,28 @@ class InsightsTest {
     }
 
     @Test
+    fun triggers_areOfferedMostUsedFirst() {
+        assertEquals(Trigger.entries.toList(), Insights.triggersForSmoking(SmokeLog()))
+
+        fun smoked(day: LocalDate, vararg triggers: Trigger?) =
+            day.toEpochDay() to triggers.mapIndexed { i, t -> SmokeEntry(at(day, 8 + i), 0.25, "EUR", t) }
+        val log = SmokeLog(
+            entries = mapOf(
+                smoked(start, Trigger.DRIVING, Trigger.STRESS, null, null, null),
+                smoked(start.plusDays(1), Trigger.DRIVING, Trigger.DRIVING, Trigger.STRESS, Trigger.OTHER)
+            ),
+            cravings = mapOf(start.toEpochDay() to listOf(CravingEntry(at(start, 10), Trigger.SOCIAL)))
+        )
+        // Across all days; untagged ones don't count, and unused ones keep their usual order.
+        assertEquals(
+            listOf(Trigger.DRIVING, Trigger.STRESS, Trigger.OTHER, Trigger.COFFEE, Trigger.MEAL, Trigger.BREAK, Trigger.SOCIAL, Trigger.ALCOHOL, Trigger.BOREDOM),
+            Insights.triggersForSmoking(log)
+        )
+        // Cravings go by past cravings first, then by cigarettes.
+        assertEquals(listOf(Trigger.SOCIAL, Trigger.DRIVING, Trigger.STRESS), Insights.triggersForCraving(log).take(3))
+    }
+
+    @Test
     fun paceChange_keepsPastLimitsAndStepsDownFromToday() {
         val plan = gradual(perDay = 20, weeks = 4) // 16, 12, 8, 4
         val today = start.plusDays(10) // week 2: 12

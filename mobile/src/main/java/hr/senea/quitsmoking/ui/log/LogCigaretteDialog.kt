@@ -55,6 +55,7 @@ fun LogCigaretteDialog(
     plan: QuitPlan,
     nowMillis: Long,
     counts: Map<Long, Int>,
+    triggers: List<Trigger>,
     onConfirm: (Trigger?) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -78,7 +79,7 @@ fun LogCigaretteDialog(
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(stringResource(R.string.trigger_question_smoke), style = MaterialTheme.typography.labelLarge)
                 Spacer(modifier = Modifier.height(8.dp))
-                TriggerChips(selected = trigger, onSelect = { trigger = it })
+                TriggerChips(triggers, selected = trigger, onSelect = { trigger = it })
             }
         },
         confirmButton = {
@@ -93,7 +94,7 @@ fun LogCigaretteDialog(
 // "I wanted one, but didn't": a resisted craving, with what set it off if the user wants to say.
 // With onWait, it also offers to wait the craving out for 10 minutes first.
 @Composable
-fun CravingDialog(onConfirm: (Trigger?) -> Unit, onDismiss: () -> Unit, onWait: ((Trigger?) -> Unit)? = null) {
+fun CravingDialog(triggers: List<Trigger>, onConfirm: (Trigger?) -> Unit, onDismiss: () -> Unit, onWait: ((Trigger?) -> Unit)? = null) {
     var trigger by rememberSaveable { mutableStateOf<Trigger?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -105,7 +106,7 @@ fun CravingDialog(onConfirm: (Trigger?) -> Unit, onDismiss: () -> Unit, onWait: 
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(stringResource(R.string.trigger_question_craving), style = MaterialTheme.typography.labelLarge)
                 Spacer(modifier = Modifier.height(8.dp))
-                TriggerChips(selected = trigger, onSelect = { trigger = it })
+                TriggerChips(triggers, selected = trigger, onSelect = { trigger = it })
                 if (onWait != null) {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(pluralStringResource(R.plurals.wait_offer, CravingWait.MINUTES, CravingWait.MINUTES), style = MaterialTheme.typography.bodyMedium)
@@ -129,7 +130,7 @@ fun CravingDialog(onConfirm: (Trigger?) -> Unit, onDismiss: () -> Unit, onWait: 
 
 // "I had one", after quitting: recorded honestly as a slip, without wiping out the time smoke-free.
 @Composable
-fun SlipDialog(onConfirm: (Trigger?) -> Unit, onDismiss: () -> Unit) {
+fun SlipDialog(triggers: List<Trigger>, onConfirm: (Trigger?) -> Unit, onDismiss: () -> Unit) {
     var trigger by rememberSaveable { mutableStateOf<Trigger?>(null) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -141,7 +142,7 @@ fun SlipDialog(onConfirm: (Trigger?) -> Unit, onDismiss: () -> Unit) {
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(stringResource(R.string.trigger_question_smoke), style = MaterialTheme.typography.labelLarge)
                 Spacer(modifier = Modifier.height(8.dp))
-                TriggerChips(selected = trigger, onSelect = { trigger = it })
+                TriggerChips(triggers, selected = trigger, onSelect = { trigger = it })
             }
         },
         confirmButton = {

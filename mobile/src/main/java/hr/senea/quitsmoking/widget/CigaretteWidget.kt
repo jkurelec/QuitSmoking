@@ -68,6 +68,8 @@ import hr.senea.quitsmoking.ui.common.clockFormatter
 import hr.senea.quitsmoking.ui.log.LogCigaretteActivity
 import hr.senea.quitsmoking.ui.theme.DarkColorScheme
 import hr.senea.quitsmoking.ui.theme.LightColorScheme
+import hr.senea.quitsmoking.ui.theme.PaceTone
+import hr.senea.quitsmoking.ui.theme.onBox
 import kotlinx.coroutines.flow.first
 
 // Widgets aren't created by Hilt, so they reach the stores through an entry point.
@@ -83,6 +85,11 @@ fun widgetStores(context: Context): WidgetEntryPoint =
     EntryPointAccessors.fromApplication(context.applicationContext, WidgetEntryPoint::class.java)
 
 private val widgetColors = ColorProviders(light = LightColorScheme, dark = DarkColorScheme)
+
+// While cutting down, the whole widget is the "today" box: green, orange or red (see PaceTone).
+private val toneColors = PaceTone.entries.associateWith { tone ->
+    ColorProviders(light = LightColorScheme.onBox(tone, dark = false), dark = DarkColorScheme.onBox(tone, dark = true))
+}
 
 // The three home-screen widgets. While cutting down:
 //  - BUTTON (2×1): the cigarette button and whether one is allowed now.
@@ -110,7 +117,7 @@ abstract class SmokingWidget(private val variant: WidgetVariant) : GlanceAppWidg
             val log by stores.smokeLogStore().log.collectAsState(initialLog)
             val prices by stores.planStore().prices.collectAsState(initialPrices)
             val now by WidgetClock.now.collectAsState()
-            GlanceTheme(colors = widgetColors) {
+            GlanceTheme(colors = boxTone(plan, log, now)?.let(toneColors::getValue) ?: widgetColors) {
                 WidgetContent(variant, plan, log, prices, now)
             }
         }
@@ -270,6 +277,12 @@ private const val DAY_MILLIS = 24 * HOUR_MILLIS
 
 private data class TodayState(val smoked: Int, val limit: Int, val pace: Pace) {
     val over: Boolean get() = smoked > limit
+}
+
+// Null when there's no cut-down plan running: those widgets keep the plain background.
+internal fun boxTone(plan: QuitPlan?, log: SmokeLog, now: Long): PaceTone? {
+    if (plan == null || SmokeFree.status(plan, now, log) != null) return null
+    return todayState(plan, log, now).let { PaceTone.of(it.pace, it.over) }
 }
 
 private fun todayState(plan: QuitPlan, log: SmokeLog, now: Long): TodayState {
@@ -442,7 +455,7 @@ private fun SmokeButton(size: Int) {
     }
 }
 
-// The round teal "I wanted one, but didn't" button; records a resisted craving.
+// The round green "I wanted one, but didn't" button; records a resisted craving.
 @Composable
 private fun CravingButton(size: Int) {
     val colors = GlanceTheme.colors

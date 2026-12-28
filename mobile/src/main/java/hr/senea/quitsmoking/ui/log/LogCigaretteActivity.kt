@@ -5,6 +5,10 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import hr.senea.quitsmoking.MainActivity
@@ -20,12 +24,15 @@ import hr.senea.quitsmoking.data.plan.PlanStats
 import hr.senea.quitsmoking.data.plan.QuitMethod
 import hr.senea.quitsmoking.data.plan.QuitPlanStore
 import hr.senea.quitsmoking.ui.theme.QuitSmokingTheme
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 // Opened by the widgets' buttons: just the dialog over the home screen, without opening the app.
-// The cigarette button asks "Having one now?" (cut-down plans only); with EXTRA_CRAVING it records
+// The cigarette button asks "Having one now?" (cut-down plans only), then plays the cigarette
+// burning down; with EXTRA_CRAVING it records
 // a resisted craving instead. The widgets update themselves.
 @AndroidEntryPoint
 class LogCigaretteActivity : ComponentActivity() {
@@ -48,9 +55,11 @@ class LogCigaretteActivity : ComponentActivity() {
 
             if (craving) {
                 val waiting = CravingWait.state(settingsStore.settings.first().cravingWaitStartedAt, now) != CravingWait.State.None
+                val triggers = Insights.triggersForCraving(logStore.log.first())
                 setContent {
                     QuitSmokingTheme {
                         CravingDialog(
+                            triggers = triggers,
                             onConfirm = { trigger ->
                                 lifecycleScope.launch {
                                     logStore.addCraving(day, CravingEntry(System.currentTimeMillis(), trigger))
@@ -81,24 +90,38 @@ class LogCigaretteActivity : ComponentActivity() {
                 openApp()
                 return@launch
             }
-            val counts = logStore.counts.first()
+            val log = logStore.log.first()
+            val counts = log.counts
+            val triggers = Insights.triggersForSmoking(log)
             val smoked = counts[day.toEpochDay()] ?: 0
             val limit = PlanStats.limitFor(plan, day, counts)
             setContent {
                 QuitSmokingTheme {
-                    LogCigaretteDialog(
-                        plan = plan,
-                        nowMillis = now,
-                        counts = counts,
-                        onConfirm = { trigger ->
-                            lifecycleScope.launch {
-                                logStore.add(day, PlanStats.newEntry(plan, System.currentTimeMillis(), trigger))
-                                toast(getString(R.string.log_done, smoked + 1, limit))
-                                finish()
-                            }
-                        },
-                        onDismiss = ::finish
-                    )
+                    // Saved, so rotating while it burns doesn't ask (and record) again.
+                    var noted by rememberSaveable { mutableStateOf<String?>(null) }
+                    val message = noted
+                    if (message != null) {
+                        CigaretteBurnDialog(message = message, onFinished = ::finish)
+                    } else {
+                        LogCigaretteDialog(
+                            plan = plan,
+                            nowMillis = now,
+                            counts = counts,
+                            triggers = triggers,
+                            onConfirm = { trigger ->
+                                val done = getString(R.string.log_done, smoked + 1, limit)
+                                noted = done
+                                toast(done)
+                                // Not tied to this screen: skipping the animation can't lose the record.
+                                lifecycleScope.launch {
+                                    withContext(NonCancellable) {
+                                        logStore.add(day, PlanStats.newEntry(plan, System.currentTimeMillis(), trigger))
+                                    }
+                                }
+                            },
+                            onDismiss = ::finish
+                        )
+                    }
                 }
             }
         }

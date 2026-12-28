@@ -493,6 +493,7 @@
     <string name="slip_action">I had one</string>
     <string name="slip_title">Had one?</string>
     <string name="slip_body">It happens to most people who quit. It\'s noted honestly, and your time since quitting stays. A slip only turns into smoking again if the next one follows, so make this the last.</string>
+    <string name="slip_done">Noted. Your time since quitting stays.</string>
     <string name="at_risk_title">Slips are adding up</string>
     <string name="at_risk_body">You smoked on %1$d of the last 7 days. That\'s how the habit creeps back. Look at what set them off and plan around it, starting today.</string>
     <string name="at_risk_action">See your triggers</string>

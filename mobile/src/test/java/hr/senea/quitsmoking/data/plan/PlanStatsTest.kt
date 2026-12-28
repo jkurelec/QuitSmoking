@@ -219,6 +219,6 @@ class PlanStatsTest {
         // With today, its cigarettes over the limit count against the plan straight away.
         val withToday = PlanStats.savings(plan, now, log, zone = zone)
         val over = 30 - PlanStats.limitFor(plan, today, counts, zone)
-        assertEquals(finished.planMoney!! - over * 0.25, withToday.planMoney!!, 1e-9)
+        assertEquals(finished.planMoney - over * 0.25, withToday.planMoney!!, 1e-9)
     }
 }

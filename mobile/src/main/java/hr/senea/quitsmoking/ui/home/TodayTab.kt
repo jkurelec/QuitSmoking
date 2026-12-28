@@ -1,5 +1,7 @@
 package hr.senea.quitsmoking.ui.home
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.material.icons.outlined.HourglassTop
 import androidx.compose.material.icons.outlined.Medication
@@ -44,8 +46,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
@@ -69,8 +73,10 @@ import hr.senea.quitsmoking.ui.common.mediumDateFormatter
 import hr.senea.quitsmoking.ui.common.milestoneLabel
 import hr.senea.quitsmoking.ui.common.rememberClockFormatter
 import hr.senea.quitsmoking.ui.log.CravingDialog
+import hr.senea.quitsmoking.ui.log.CigaretteBurnDialog
 import hr.senea.quitsmoking.ui.log.LogCigaretteDialog
 import kotlinx.coroutines.delay
+import hr.senea.quitsmoking.ui.theme.PaceTone
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
@@ -110,6 +116,8 @@ fun TodayTab(
     val streaks = Insights.streaks(plan, nowMillis, log, zone)
     val resistedToday = Insights.resisted(log, today, today)
     val wait = CravingWait.state(settings.cravingWaitStartedAt, nowMillis)
+    val smokeTriggers = remember(log) { Insights.triggersForSmoking(log) }
+    val cravingTriggers = remember(log) { Insights.triggersForCraving(log) }
 
     TabPage(title = stringResource(R.string.nav_today)) {
         if (wait != CravingWait.State.None) {
@@ -126,6 +134,8 @@ fun TodayTab(
                 nowMillis = nowMillis,
                 resistedToday = resistedToday,
                 waiting = wait != CravingWait.State.None,
+                smokeTriggers = smokeTriggers,
+                cravingTriggers = cravingTriggers,
                 onResist = actions.onResist,
                 onStartWait = actions.onStartWait,
                 onSlip = { trigger -> actions.onSmoke(today, trigger) }
@@ -139,6 +149,8 @@ fun TodayTab(
                 streak = streaks.current,
                 resistedToday = resistedToday,
                 waiting = wait != CravingWait.State.None,
+                smokeTriggers = smokeTriggers,
+                cravingTriggers = cravingTriggers,
                 onSmoke = { trigger -> actions.onSmoke(today, trigger) },
                 onResist = actions.onResist,
                 onStartWait = actions.onStartWait
@@ -180,6 +192,8 @@ private fun SmokeFreeCard(
     nowMillis: Long,
     resistedToday: Int,
     waiting: Boolean,
+    smokeTriggers: List<Trigger>,
+    cravingTriggers: List<Trigger>,
     onResist: (Trigger?) -> Unit,
     onStartWait: (Trigger?) -> Unit,
     onSlip: (Trigger?) -> Unit
@@ -188,6 +202,7 @@ private fun SmokeFreeCard(
     val elapsed = nowMillis - status.quitMillis
     val days = (elapsed / DAY_MILLIS).toInt()
     var slipping by rememberSaveable { mutableStateOf(false) }
+    var burning by rememberSaveable { mutableStateOf(false) }
     InfoCard(containerColor = colors.primaryContainer) {
         Text(
             text = stringResource(R.string.today_smoke_free_for),
@@ -236,7 +251,7 @@ private fun SmokeFreeCard(
             )
         }
         Spacer(modifier = Modifier.height(16.dp))
-        CravingButton(resistedToday = resistedToday, waiting = waiting, onResist = onResist, onStartWait = onStartWait)
+        CravingButton(triggers = cravingTriggers, resistedToday = resistedToday, waiting = waiting, onResist = onResist, onStartWait = onStartWait)
         TextButton(
             onClick = { slipping = true },
             modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -247,13 +262,16 @@ private fun SmokeFreeCard(
     }
     if (slipping) {
         SlipDialog(
+            triggers = smokeTriggers,
             onConfirm = { trigger ->
                 slipping = false
+                burning = true
                 onSlip(trigger)
             },
             onDismiss = { slipping = false }
         )
     }
+    if (burning) CigaretteBurnDialog(message = stringResource(R.string.slip_done), onFinished = { burning = false })
 }
 
 // Slips on several days of the last week: the habit creeping back. Said plainly, with a way to
@@ -417,7 +435,14 @@ private fun NrtCard(used: Map<NrtType, Int>, onUse: (NrtType) -> Unit) {
 // "I wanted one, but didn't": records a resisted craving (with an optional trigger), or starts
 // waiting it out.
 @Composable
-private fun CravingButton(resistedToday: Int, waiting: Boolean, onResist: (Trigger?) -> Unit, onStartWait: (Trigger?) -> Unit) {
+private fun CravingButton(
+    triggers: List<Trigger>,
+    resistedToday: Int,
+    waiting: Boolean,
+    onResist: (Trigger?) -> Unit,
+    onStartWait: (Trigger?) -> Unit,
+    contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer
+) {
     var asking by rememberSaveable { mutableStateOf(false) }
     FilledTonalButton(
         onClick = { asking = true },
@@ -436,13 +461,14 @@ private fun CravingButton(resistedToday: Int, waiting: Boolean, onResist: (Trigg
         Text(
             text = pluralStringResource(R.plurals.craving_today, resistedToday, resistedToday),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            color = contentColor,
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center
         )
     }
     if (asking) {
         CravingDialog(
+            triggers = triggers,
             onConfirm = { trigger ->
                 asking = false
                 onResist(trigger)
@@ -469,6 +495,8 @@ private fun CuttingDownCard(
     streak: Int,
     resistedToday: Int,
     waiting: Boolean,
+    smokeTriggers: List<Trigger>,
+    cravingTriggers: List<Trigger>,
     onSmoke: (Trigger?) -> Unit,
     onResist: (Trigger?) -> Unit,
     onStartWait: (Trigger?) -> Unit
@@ -479,41 +507,59 @@ private fun CuttingDownCard(
     val over = smoked > limit
     val colors = MaterialTheme.colorScheme
     var confirming by rememberSaveable { mutableStateOf(false) }
+    // While the cigarette burns: what a screen reader says for it.
+    var noted by rememberSaveable { mutableStateOf<String?>(null) }
+    val notedNext = stringResource(R.string.log_done, smoked + 1, limit)
 
-    InfoCard(containerColor = colors.primaryContainer) {
+    // The box turns green the moment the timer runs out.
+    val pace = PlanStats.pace(plan, nowMillis, counts)
+    val opensAt = (pace as? Pace.NextAt)?.millis
+    val opened by produceState(false, opensAt) {
+        value = false
+        if (opensAt != null) {
+            delay(opensAt - System.currentTimeMillis())
+            value = true
+        }
+    }
+    val tone = PaceTone.of(if (opened) Pace.Allowed else pace, over)
+    val dark = colors.surface.luminance() < 0.5f
+    val box by animateColorAsState(tone.box(dark), label = "todayBox")
+    val content by animateColorAsState(tone.content(dark), label = "todayBoxContent")
+
+    InfoCard(containerColor = box) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = pluralStringResource(R.plurals.home_today_limit, limit, limit),
                     style = MaterialTheme.typography.titleMedium,
-                    color = colors.onPrimaryContainer
+                    color = content
                 )
                 if (penalty > 0) {
                     Text(
                         text = pluralStringResource(R.plurals.today_penalty, penalty, penalty),
                         style = MaterialTheme.typography.bodySmall,
-                        color = colors.onPrimaryContainer
+                        color = content
                     )
                 }
                 Text(
                     text = stringResource(R.string.today_smoked_count, smoked, limit),
                     style = MaterialTheme.typography.displaySmall,
                     fontWeight = FontWeight.SemiBold,
-                    color = if (over) colors.error else colors.onPrimaryContainer
+                    color = content
                 )
                 if (streak > 0) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Outlined.EventAvailable,
                             contentDescription = null,
-                            tint = colors.onPrimaryContainer,
+                            tint = content,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = pluralStringResource(R.plurals.streak_within_limit_short, streak, streak),
                             style = MaterialTheme.typography.bodySmall,
-                            color = colors.onPrimaryContainer
+                            color = content
                         )
                     }
                 }
@@ -535,7 +581,7 @@ private fun CuttingDownCard(
         }
 
         Spacer(modifier = Modifier.height(16.dp))
-        TimerPanel(pace = PlanStats.pace(plan, nowMillis, counts), over = over)
+        TimerPanel(pace = pace, over = over, content = content)
 
         Spacer(modifier = Modifier.height(16.dp))
         LinearProgressIndicator(
@@ -543,7 +589,9 @@ private fun CuttingDownCard(
                 val total = ChronoUnit.DAYS.between(plan.startDate(), plan.smokeFreeDate).coerceAtLeast(1)
                 (ChronoUnit.DAYS.between(plan.startDate(), day).toFloat() / total).coerceIn(0f, 1f)
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
+            color = content,
+            trackColor = content.copy(alpha = 0.25f)
         )
         Spacer(modifier = Modifier.height(8.dp))
         val daysLeft = ChronoUnit.DAYS.between(day, plan.smokeFreeDate).toInt()
@@ -555,10 +603,10 @@ private fun CuttingDownCard(
                 plan.smokeFreeDate.format(mediumDateFormatter)
             ),
             style = MaterialTheme.typography.bodyMedium,
-            color = colors.onPrimaryContainer
+            color = content
         )
         Spacer(modifier = Modifier.height(16.dp))
-        CravingButton(resistedToday = resistedToday, waiting = waiting, onResist = onResist, onStartWait = onStartWait)
+        CravingButton(triggers = cravingTriggers, contentColor = content, resistedToday = resistedToday, waiting = waiting, onResist = onResist, onStartWait = onStartWait)
     }
 
     if (confirming) {
@@ -566,19 +614,22 @@ private fun CuttingDownCard(
             plan = plan,
             nowMillis = nowMillis,
             counts = counts,
+            triggers = smokeTriggers,
             onConfirm = { trigger ->
                 confirming = false
+                noted = notedNext
                 onSmoke(trigger)
             },
             onDismiss = { confirming = false }
         )
     }
+    noted?.let { message -> CigaretteBurnDialog(message = message, onFinished = { noted = null }) }
 }
 
 // The timer: a live countdown to the next cigarette (ticking every second), or a clear "now" /
 // "that's all for today".
 @Composable
-private fun TimerPanel(pace: Pace, over: Boolean) {
+private fun TimerPanel(pace: Pace, over: Boolean, content: Color) {
     val colors = MaterialTheme.colorScheme
     val clock = rememberClockFormatter()
     val target = (pace as? Pace.NextAt)?.millis
@@ -599,7 +650,7 @@ private fun TimerPanel(pace: Pace, over: Boolean) {
             Icon(
                 imageVector = Icons.Outlined.Schedule,
                 contentDescription = null,
-                tint = colors.onPrimaryContainer,
+                tint = content,
                 modifier = Modifier.size(32.dp)
             )
             Spacer(modifier = Modifier.width(12.dp))
@@ -608,18 +659,18 @@ private fun TimerPanel(pace: Pace, over: Boolean) {
                     Text(
                         text = stringResource(R.string.timer_next_in),
                         style = MaterialTheme.typography.labelLarge,
-                        color = colors.onPrimaryContainer
+                        color = content
                     )
                     Text(
                         text = countdown(target - now),
                         style = MaterialTheme.typography.displayMedium,
                         fontWeight = FontWeight.SemiBold,
-                        color = colors.onPrimaryContainer
+                        color = content
                     )
                     Text(
                         text = stringResource(R.string.timer_at, clock.ofMillis(target)),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onPrimaryContainer
+                        color = content
                     )
                 } else {
                     Text(
@@ -632,7 +683,7 @@ private fun TimerPanel(pace: Pace, over: Boolean) {
                         ),
                         style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (over) colors.error else colors.onPrimaryContainer
+                        color = content
                     )
                 }
             }

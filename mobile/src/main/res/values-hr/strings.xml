@@ -528,6 +528,7 @@
     <string name="slip_action">Pala je jedna</string>
     <string name="slip_title">Jedna je pala?</string>
     <string name="slip_body">To se dogodi većini ljudi koji prestanu. Iskreno je zabilježeno, a tvoje vrijeme od prestanka ostaje. Posrtaj postaje ponovno pušenje tek ako za njim dođe sljedeća, zato neka ova bude zadnja.</string>
+    <string name="slip_done">Zabilježeno. Tvoje vrijeme od prestanka ostaje.</string>
     <string name="at_risk_title">Posrtaja je sve više</string>
     <string name="at_risk_body">Pušeno je u %1$d od zadnjih 7 dana. Tako se navika potiho vraća. Pogledaj što ih je potaknulo i isplaniraj kako to zaobići, od danas.</string>
     <string name="at_risk_action">Pogledaj okidače</string>

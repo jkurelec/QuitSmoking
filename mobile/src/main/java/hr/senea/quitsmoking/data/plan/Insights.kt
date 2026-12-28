@@ -140,6 +140,19 @@ object Insights {
         return longest
     }
 
+    // All triggers in the order to offer them for a cigarette: the ones picked most often first.
+    // Equal ones (such as those never picked) keep their usual order.
+    fun triggersForSmoking(log: SmokeLog): List<Trigger> {
+        val smoked = log.entries.values.flatten().groupingBy { it.trigger }.eachCount()
+        return Trigger.entries.sortedByDescending { smoked[it] ?: 0 }
+    }
+
+    // The same for a craving: by past cravings, then by cigarettes.
+    fun triggersForCraving(log: SmokeLog): List<Trigger> {
+        val resisted = log.cravings.values.flatten().groupingBy { it.trigger }.eachCount()
+        return triggersForSmoking(log).sortedByDescending { resisted[it] ?: 0 }
+    }
+
     // Cigarettes and resisted cravings by trigger, from `from` to `to` (inclusive).
     fun triggers(log: SmokeLog, from: LocalDate, to: LocalDate, zone: ZoneId = ZoneId.systemDefault()): TriggerSummary {
         val range = from.toEpochDay()..to.toEpochDay()

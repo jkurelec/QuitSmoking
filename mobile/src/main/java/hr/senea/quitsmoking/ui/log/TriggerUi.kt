@@ -51,12 +51,12 @@ val Trigger.icon: ImageVector
         Trigger.OTHER -> Icons.Outlined.MoreHoriz
     }
 
-// Optional, single choice: tapping the chosen one again clears it.
+// Optional, single choice, in the order given: tapping the chosen one again clears it.
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TriggerChips(selected: Trigger?, onSelect: (Trigger?) -> Unit) {
+fun TriggerChips(triggers: List<Trigger>, selected: Trigger?, onSelect: (Trigger?) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Trigger.entries.forEach { trigger ->
+        triggers.forEach { trigger ->
             FilterChip(
                 selected = trigger == selected,
                 onClick = { onSelect(if (trigger == selected) null else trigger) },
